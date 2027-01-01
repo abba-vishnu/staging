@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Lottie — Abba Vishnu</title>
+    <meta name="description" content="Lottie animation experiments by Abba Vishnu.">
+
+    <!-- Shared Modular Stylesheet -->
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/buttons.css">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/hero.css">
+    <link rel="stylesheet" href="../css/cards.css">
+    <link rel="stylesheet" href="../css/footer.css">
+
+    <!-- Order matters: config, then the Lottie player, then the main script -->
+    <script src="../config.js"></script>
+    <!-- Lottie player: its URL lives in SITE_CONFIG.lottiePlayerSrc (config.js), so it only changes in one place -->
+    <script>document.write('<script src="' + SITE_CONFIG.lottiePlayerSrc + '"><\/script>');</script>
+    <script src="../js/core.js" defer></script>
+    <script src="../js/menu.js" defer></script>
+    <script src="../js/hero.js" defer></script>
+    <script src="../js/lottie.js" defer></script>
+</head>
+<body>
+    <!-- Menu Bar Header -->
+    <header id="site-header"></header>
+
+    <!-- Hero Section with Dynamic Banner Header -->
+    <section class="hero-section">
+        <div id="hero-top-bar" class="hero-top-bar"
+             data-badge="WORKBOOK · LOTTIE ANIMATIONS"
+             data-tagline="Lightweight vector animations, built for the web.">
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Back Button instance -->
+        <div id="back-button-container" style="margin-bottom: 32px;"></div>
+
+        <!-- Auto-generated from SITE_CONFIG.lottieFiles (no data-limit = show all) -->
+        <div class="grid" id="lottie-grid-container" style="margin-top: 0;"></div>
+
+        <!-- Footer -->
+        <div class="footer-bottom" style="margin-top: 80px;"></div>
+    </div>
+</body>
+</html>

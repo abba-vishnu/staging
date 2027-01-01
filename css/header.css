@@ -1,0 +1,229 @@
+/* header.css */
+
+/* Sticky Navigation Bar (Slides down on scroll) */
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: var(--z-header);
+    background-color: rgba(17, 19, 19, 0.9);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    padding: 20px var(--page-gutter);
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--border-color);
+    
+    /* Hidden state by default */
+    transform: translateY(-100%);
+    opacity: 0;
+    transition: transform var(--transition-smooth), opacity var(--transition-smooth);
+}
+
+/* Active state triggered via JavaScript on scroll */
+header.header-visible {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.nav-brand {
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.1em;
+}
+
+.nav-links {
+    display: flex;
+    gap: 28px;
+}
+
+/* Brand + designation group (left side of the sticky menu) */
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.nav-logo {
+    height: 24px;
+    width: auto;
+    display: block;
+    flex-shrink: 0; /* never let a narrow screen squeeze the logo */
+    object-fit: contain;
+}
+
+/* Name + designation: one line on wide screens (name | designation) */
+.nav-brand-text {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.nav-separator {
+    display: block;
+    width: 1px;
+    height: 20px;
+    background-color: var(--border-color);
+    flex-shrink: 0;
+}
+
+/* Same look as the hero badge, scaled to the menu bar */
+.nav-designation {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nav-links a,
+.hero-nav a {
+    white-space: nowrap;
+}
+
+.mobile-menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: 4px;
+}
+
+/* Nav buttons in the hero header: same links, size, spacing and colours as the top menu */
+.hero-nav {
+    display: flex;
+    gap: 28px;
+    flex-shrink: 0;
+    margin-left: auto; /* sticks to the right edge, like the sticky menu */
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+}
+
+/* Medium Screens & Laptops */
+@media (max-width: 1199px) {
+    .nav-brand-text {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        line-height: 1.2;
+    }
+
+    .nav-separator {
+        display: none;
+    }
+
+    .nav-designation {
+        font-size: 10px;
+    }
+
+    .nav-logo {
+        height: 32px;
+    }
+}
+
+/* Mobile & Tablet Screens */
+@media (max-width: 899px) {
+    .hero-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        z-index: var(--z-dropdown);
+        margin-left: 0;
+        background-color: rgba(17, 19, 19, 0.98);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        flex-direction: column;
+        align-items: center;
+        padding: 28px 0;
+        gap: 20px;
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
+        box-sizing: border-box;
+    }
+
+    .hero-nav.mobile-active {
+        display: flex;
+    }
+
+    .mobile-menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background-color: rgba(17, 19, 19, 0.98);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        flex-direction: column;
+        align-items: center;
+        padding: 28px 0;
+        gap: 20px;
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
+        box-sizing: border-box;
+        z-index: var(--z-dropdown);
+    }
+
+    .nav-links.mobile-active {
+        display: flex;
+    }
+}
+
+/* "Work" dropdown */
+.work-menu { position: relative; }
+
+.work-toggle { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+
+.work-list { display: none; position: absolute; top: calc(100% + 12px); left: 0; min-width: 170px; flex-direction: column; gap: 4px; padding: 10px 16px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-sm); z-index: 1000; text-align: left; white-space: nowrap; }
+
+.work-menu.open .work-list { display: flex; }
+
+.work-list a { padding: 6px 0; }
+
+.work-list .work-game { border-top: 1px solid var(--border-color); margin-top: 4px; padding-top: 10px; }
+
+@media (max-width: 899px) {
+    .work-toggle { pointer-events: none; }
+
+    .work-list, .work-menu.open .work-list { display: flex; position: static; background: none; border: 0; padding: 4px 0 0 16px; }
+}
+
+/* Breathing room and a divider between the hero tagline and the menu (wide screens) */
+@media (min-width: 1200px) {
+    .hero-top-bar .hero-nav {
+        align-self: center;
+        align-items: center;
+        min-height: 55px;
+        margin-left: 0;
+        padding-left: 40px;
+        border-left: 1px solid var(--border-color);
+    }
+}
+
+@media (max-width: 899px) {
+    /* Menu: centred, and scrollable when the screen is short */
+    .hero-nav, .nav-links { overflow-y: auto; overscroll-behavior: contain; }
+
+    .hero-nav > *, .nav-links > * { flex-shrink: 0; }
+
+    .work-menu { display: flex; flex-direction: column; align-items: center; }
+
+    .work-list, .work-menu.open .work-list { align-items: center; text-align: center; min-width: 0; padding: 4px 0 0; }
+}

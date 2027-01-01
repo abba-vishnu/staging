@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title id="page-title">Abba Vishnu | Lead Visual Designer</title>
+    <meta name="description" content="Lead Visual Designer with 8+ years specializing in SaaS films, brand motion, interactive media, and AI-driven workflows. View portfolio & work.">
+
+    <meta property="og:title" content="Abba Vishnu | Lead Motion and Visual Designer">
+    <meta property="og:description" content="Lead Visual Designer with 8+ years specializing in SaaS films, brand motion, interactive media, and AI-driven workflows. View portfolio & work.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://abba-vishnu.github.io/portfolio/">
+    <meta property="og:image" content="https://abba-vishnu.github.io/portfolio/assets/images/preview.png">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Abba Vishnu | Lead Motion and Visual Designer">
+    <meta name="twitter:description" content="Lead Visual Designer with 8+ years specializing in SaaS films, brand motion, interactive media, and AI-driven workflows. View portfolio & work.">
+    <meta name="twitter:image" content="https://abba-vishnu.github.io/portfolio/assets/images/preview.png">
+
+    <!-- Shared Modular Stylesheet -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/buttons.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/hero.css">
+    <link rel="stylesheet" href="css/cards.css">
+    <link rel="stylesheet" href="css/capabilities.css">
+    <link rel="stylesheet" href="css/toolkit.css">
+    <link rel="stylesheet" href="css/journey.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/lightbox.css">
+
+    <!-- Warm up connections to external hosts used below the fold, ahead of time, without blocking anything here -->
+    <link rel="preconnect" href="https://img.youtube.com">
+    <link rel="preconnect" href="https://player.vimeo.com">
+    <link rel="preconnect" href="https://www.youtube-nocookie.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+    <!-- Config File & Modular Script -->
+    <script src="config.js"></script>
+	
+	<!-- Theme-adaptive browser tab icons -->
+    <link id="favicon-light" rel="icon" href="assets/images/favicon-light.svg" media="(prefers-color-scheme: light)">
+    <link id="favicon-dark" rel="icon" href="assets/images/favicon-dark.svg" media="(prefers-color-scheme: dark)">
+    <script>
+        (function() {
+            if (typeof SITE_CONFIG === "undefined") return;
+            var neutral = SITE_CONFIG.faviconNeutral || "";
+
+            function applyIcon(el, href) {
+                if (!el) return;
+                var target = href || neutral;
+                if (!target) return;
+                el.href = target;
+                if (/\.svg(\?|$)/i.test(target)) {
+                    el.type = "image/svg+xml";
+                } else {
+                    el.removeAttribute("type");
+                }
+            }
+
+            applyIcon(document.getElementById("favicon-light"), SITE_CONFIG.faviconLight);
+            applyIcon(document.getElementById("favicon-dark"), SITE_CONFIG.faviconDark);
+        })();
+    </script>
+	
+    <!-- Lottie player: its URL lives in SITE_CONFIG.lottiePlayerSrc (config.js), so it only changes in one place -->
+    <script>
+        (function() {
+            var s = document.createElement('script');
+            s.src = SITE_CONFIG.lottiePlayerSrc;
+            document.head.appendChild(s);
+        })();
+    </script>
+    <script src="js/core.js" defer></script>
+    <script src="js/menu.js" defer></script>
+    <script src="js/hero.js" defer></script>
+    <script src="js/journey.js" defer></script>
+    <script src="js/showcase.js" defer></script>
+    <script src="js/workbook.js" defer></script>
+    <script src="js/lottie.js" defer></script>
+    <script src="js/toolkit.js" defer></script>
+    <script src="js/lightbox.js" defer></script>
+    <script src="js/game-card.js" defer></script>
+</head>
+<body>
+    <!-- Menu Bar Header -->
+    <header id="site-header"></header>
+
+    <!-- True Edge-to-Edge Hero Section -->
+    <section class="hero-section">
+        <!-- Dynamically Injected Hero Banner Header -->
+        <div id="hero-top-bar" class="hero-top-bar"></div>
+        <script>
+            if (typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.heroTagline) {
+                document.getElementById('hero-top-bar').setAttribute('data-tagline', SITE_CONFIG.heroTagline);
+            }
+        </script>
+
+        <!-- Full-Width Edge-to-Edge Video Container (src filled in from SITE_CONFIG.heroVideo / heroPoster by script.js) -->
+        <div class="video-container edge-video">
+            <!-- Filler Poster Image (Displays until video loads) -->
+            <img src="assets/images/home/hero_poster.png" alt="Showreel Cover" class="video-poster" id="hero-poster" fetchpriority="high" decoding="async">
+
+            <iframe id="hero-video-iframe"
+                    title="Showreel"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+            </iframe>
+        </div>
+    </section>
+
+    <div class="container">
+
+        <!-- Showcase / Selected Work -->
+        <section id="work">
+            <div class="section-header-row">
+                <h2>SHOWCASE</h2>
+                <span class="section-eyebrow">FILMS &nbsp;·&nbsp; EXPLAINERS &nbsp;·&nbsp; PRODUCT STORIES</span>
+            </div>
+            <p class="subtitle">Selected projects from WaveMaker and beyond. Includes SaaS product videos, platform overviews, brand animations, and motion experiments.</p>
+
+            <!-- WaveMaker Feature Block -->
+            <div class="journey-highlight" style="margin-top: 28px; margin-bottom: 0;">
+                <span>Currently: Lead Visual Designer at WaveMaker, Inc.</span>
+                <span>100+ videos delivered &nbsp;·&nbsp; 10+ product lines &nbsp;·&nbsp; Unified visual system</span>
+            </div>
+
+            <!-- Filled from showcaseVideos in config.js -->
+            <div class="grid" id="vimeo-grid-container" data-limit="6"></div>
+
+            <a class="btn view-all-btn" href="showcase/index.html">View all videos &gt;&gt;</a>
+        </section>
+
+        <!-- Capabilities -->
+        <section id="capabilities">
+            <div class="section-header-row">
+                <h2>WHAT I BRING</h2>
+                <span class="section-eyebrow">8+ YEARS &nbsp;·&nbsp; MOTION DESIGN &nbsp;·&nbsp; ANIMATION &nbsp;·&nbsp; AI</span>
+            </div>
+            <p class="subtitle">A multi-disciplinary skill set developed across animation studios, game design, accessibility software, and enterprise SaaS platforms.</p>
+            <div class="capabilities-grid" style="margin-top: 32px;">
+
+                <div class="capability-card">
+                    <h3>Pre-production</h3>
+                    <p>Concept development, narrative planning, and storyboarding to align the core idea before animating. Writing scripts and sketching rough frames keeps production organized and fast.</p>
+                    <div class="card-tag no-margin">Concept development &nbsp;·&nbsp; Storyboarding &nbsp;·&nbsp; Scripting &nbsp;·&nbsp; Art direction</div>
+                </div>
+
+                <div class="capability-card">
+                    <h3>Motion design &amp; video</h3>
+                    <p>Complete video production, covering character animation, title graphics, SaaS product explainers, UI walkthroughs, and brand promo videos. Over 50 videos delivered for WaveMaker.</p>
+                    <div class="card-tag no-margin">After Effects &nbsp;·&nbsp; Premiere Pro &nbsp;·&nbsp; Illustrator &nbsp;·&nbsp; Photoshop &nbsp;·&nbsp; Blender</div>
+                </div>
+
+                <div class="capability-card">
+                    <h3>Creative direction</h3>
+                    <p>Maintaining visual style, brand consistency, and cross-team alignment. Partnering with product management, marketing, and engineering to keep output clear across channels.</p>
+                    <div class="card-tag no-margin">Brand identity &nbsp;·&nbsp; Visual systems &nbsp;·&nbsp; Team leadership &nbsp;·&nbsp; Figma</div>
+                </div>
+
+                <div class="capability-card">
+                    <h3>AI-driven workflows</h3>
+                    <p>Integrating generative AI tools into production pipelines to speed up tasks without sacrificing finish. Writing custom scripts to automate repetitive timeline steps.</p>
+                    <div class="card-tag no-margin">Runway &nbsp;·&nbsp; ElevenLabs &nbsp;·&nbsp; MidJourney &nbsp;·&nbsp; Adobe Firefly &nbsp;·&nbsp; Kling AI &nbsp;·&nbsp; Pika &nbsp;·&nbsp; Veo</div>
+                </div>
+
+                <div class="capability-card">
+                    <h3>Interactive &amp; game design</h3>
+                    <p>Five years designing commercial mobile games and assistive communication apps, bringing practical UI and interaction experience into motion design.</p>
+                    <div class="card-tag no-margin">Unity3D &nbsp;·&nbsp; C# &nbsp;·&nbsp; AR/VR &nbsp;·&nbsp; Game UI &nbsp;·&nbsp; AAC app design</div>
+					
+				</div>
+
+                <div class="capability-card game-card">
+                    <canvas class="game-preview" width="480" height="270" role="img" aria-label="Animated illustration of Chrono-Thread: a thread flying through gaps in pink walls"></canvas>
+                    <h3>Play Chrono-Thread</h3>
+                    <p>A small arcade game I made. Plays in your browser.</p>
+                    <a class="btn game-launch-btn" href="https://abba-vishnu.github.io/chrono_thread" target="_blank" rel="noopener noreferrer">&#9654; Play now</a>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Workbook Section -->
+        <section id="workbook">
+            <div class="section-header-row">
+                <h2>WORKBOOK</h2>
+                <span class="section-eyebrow">SKETCHBOOK &amp; STUDIES</span>
+            </div>
+            <p class="subtitle">Drawings, character sketches, style tests, and visual ideas in progress.</p>
+
+            <!-- Auto-generated from SITE_CONFIG.workbookImages (see script.js) -->
+            <div class="grid" id="workbook-grid-container" data-limit="6"></div>
+
+            <a class="btn view-all-btn" href="workbook/index.html">View all sketches &amp; studies &gt;&gt;</a>
+
+            <!-- Lottie sub-section (auto-generated from SITE_CONFIG.lottieFiles, max 6) -->
+            <div id="lottie-section" class="subsection">
+                <div class="section-header-row">
+                    <h2>LOTTIE</h2>
+                    <span class="section-eyebrow">ANIMATION EXPERIMENTS</span>
+                </div>
+                <p class="subtitle">Vector animations built for web integration.</p>
+
+                <div class="grid" id="lottie-grid-container" data-limit="6"></div>
+
+                <a class="btn view-all-btn" href="lottie/index.html">View all animations &gt;&gt;</a>
+            </div>
+        </section>
+
+        <!-- Toolkit -->
+        <section id="toolkit">
+            <h2>MY TOOLKIT / DESIGN, MOTION &amp; AI</h2>
+            
+            <div class="toolkit-section">
+                <!-- Row 1: Core Design & Motion Software -->
+                <div class="toolkit-row-label">Core Tools &amp; Production</div>
+                <div class="toolkit-track-wrapper">
+                    <div class="toolkit-track">
+                        <!-- After Effects -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#00005B"/><text x="5" y="16.5" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#9999FF">Ae</text></svg>
+                            After Effects
+                        </div>
+                        <!-- Illustrator -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24"><rect width="330000" height="24" rx="4" fill="#330000"/><text x="6" y="16.5" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#FF9A00">Ai</text></svg>
+                            Illustrator
+                        </div>
+                        <!-- Premiere Pro -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#00005B"/><text x="6" y="16.5" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#9999FF">Pr</text></svg>
+                            Premiere Pro
+                        </div>
+                        <!-- Photoshop -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#001E36"/><text x="6" y="16.5" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#31A8FF">Ps</text></svg>
+                            Photoshop
+                        </div>
+                        <!-- Figma -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 38 57"><path d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" fill="#1ABCFE"/><path d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" fill="#0ACF83"/><path d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" fill="#FF7262"/><path d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" fill="#F24E1E"/><path d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" fill="#A259FF"/></svg>
+                            Figma
+                        </div>
+                        <!-- Blender -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="3" fill="#265787"/>
+                                <path d="M12 4.5a7.5 7.5 0 1 0 7.5 7.5A7.5 7.5 0 0 0 12 4.5zm0 12a4.5 4.5 0 1 1 4.5-4.5 4.5 4.5 0 0 1-4.5 4.5z" fill="#EA7600"/>
+                                <path d="M13.2 2.2a1 1 0 0 0-1.4 0L7 7l1.4 1.4 4.8-4.8a1 1 0 0 0 0-1.4z" fill="#EA7600"/>
+                            </svg>
+                            Blender
+                        </div>
+                        <!-- Unity3D -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2L2 7.5v11L12 22l10-3.5v-11L12 2zm0 2.3l7 2.5-7 2.5-7-2.5 7-2.5zm-8 4.7l7 2.5v7l-7-2.5v-7zm16 7l-7 2.5v-7l7-2.5v7z"/></svg>
+                            Unity3D &amp; C#
+                        </div>
+                        <!-- Canva -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#00C4CC"/><text x="6" y="16" font-family="Brush Script MT, cursive, sans-serif" font-weight="bold" font-size="12" fill="#FFFFFF">C</text></svg>
+                            Canva
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: AI Workflows & Generative Tools -->
+                <div class="toolkit-row-label">AI Workflows &amp; Generative Stack</div>
+                <div class="toolkit-track-wrapper">
+                    <div class="toolkit-track">
+                        <!-- ChatGPT -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#d6fa74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>
+                            ChatGPT
+                        </div>
+                        <!-- Claude -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24" fill="#d6fa74"><path d="M13.827 3.52h3.603L24 20h-3.603l-6.57-16.48zm-7.258 0h3.767L16 20h-3.603L6.569 3.52z"/></svg>
+                            Claude
+                        </div>
+                        <!-- Gemini -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M12 0C12 6.627 6.627 12 0 12c6.627 0 12 5.373 12 12 0-6.627 5.373-12 12-12-6.627 0-12-5.373-12-12z" fill="url(#gemini-grad-2)"/><defs><linearGradient id="gemini-grad-2" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#4285F4"/><stop offset="0.5" stop-color="#9B51E0"/><stop offset="1" stop-color="#E91E63"/></linearGradient></defs></svg>
+                            Gemini
+                        </div>
+                        <!-- Copilot -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#d6fa74" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>
+                            Copilot
+                        </div>
+                        <!-- Adobe Firefly -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 56 54" style="width: 24px; height: 24px;">
+                                <rect width="56" height="54" rx="9.91" ry="9.91" fill="#FF2600"/>
+                                <path d="M14.8 14h20.1v5.6H20.4v6.8h12.3v5.6H20.4V44H14.8V14zm21.9 14.8h5.6V44h-5.6V28.8z" fill="#FFFFFF"/>
+                                <path d="M39.5,17c0.6,2.2,2.2,3.8,4.5,4.4c-2.3,0.6-3.9,2.2-4.5,4.4c-0.6-2.2-2.2-3.8-4.5-4.4c2.3-0.6,3.9-2.2,4.5-4.4Z" fill="#FFFFFF"/>
+                            </svg>
+                            Adobe Firefly
+                        </div>
+                        <!-- MidJourney -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#d6fa74" stroke-width="2"><path d="M12 2L2 22h20L12 2zm0 6l5 10H7l5-10z"/></svg>
+                            MidJourney
+                        </div>
+                        <!-- Runway -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24" fill="#d6fa74"><path d="M2 4h20v4H2V4zm0 6h20v4H2v-4zm0 6h20v4H2v-4z"/></svg>
+                            Runway
+                        </div>
+                        <!-- ElevenLabs -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24" fill="#FFFFFF"><rect x="7" y="4" width="3" height="16" rx="1.5"/><rect x="14" y="4" width="3" height="16" rx="1.5"/></svg>
+                            ElevenLabs
+                        </div>
+                        <!-- Lyria -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#d6fa74" stroke-width="2"><path d="M9 18V5l12-2v13"/></svg>
+                            Lyria
+                        </div>
+                        <!-- Figma AI -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 38 57"><path d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" fill="#1ABCFE"/><path d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" fill="#0ACF83"/><path d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" fill="#FF7262"/></svg>
+                            Figma AI
+                        </div>
+                        <!-- Canva Magic Studio -->
+                        <div class="toolkit-badge">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#00C4CC"/><text x="6" y="16" font-family="Brush Script MT, cursive, sans-serif" font-weight="bold" font-size="12" fill="#FFFFFF">C</text></svg>
+                            Canva Magic Studio
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Toolkit Deep-Dive -->
+        <section id="ai-toolkit">
+            <div class="section-header-row">
+                <h2>AI IN MY WORKFLOW</h2>
+                <span class="section-eyebrow">GENERATIVE &nbsp;·&nbsp; AUTOMATED &nbsp;·&nbsp; INTEGRATED</span>
+            </div>
+
+            <div class="capabilities-grid" style="margin-top: 32px;">
+
+                <div class="capability-card">
+                    <h3>Video &amp; motion generation</h3>
+                    <p>Generating video clips for quick visual tests, background elements, and rapid scene layout before moving into full production.</p>
+                    <div class="card-tag no-margin">Runway &nbsp;·&nbsp; Kling AI &nbsp;·&nbsp; Veo &nbsp;·&nbsp; Pika &nbsp;·&nbsp; LunaAI</div>
+                </div>
+
+                <div class="capability-card">
+                    <h3>Image &amp; visual ideation</h3>
+                    <p>Creating quick style references, artwork variations, and visual concepts to pitch direction before starting vector graphics or other work.</p>
+                    <div class="card-tag no-margin">MidJourney &nbsp;·&nbsp; Adobe Firefly &nbsp;·&nbsp; Canva Magic Studio</div>
+                </div>
+
+                <div class="capability-card">
+                    <h3>Voice &amp; audio</h3>
+                    <p>Generating scratch voiceovers to test timing on scripts early, alongside temporary background audio for initial video reviews.</p>
+                    <div class="card-tag no-margin">ElevenLabs &nbsp;·&nbsp; Lyria</div>
+                </div>
+
+                <div class="capability-card">
+                    <h3>Design &amp; production scripting</h3>
+                    <p>Speeding up layout iterations, reviewing script copy, and running scripts to automate file management and project setup.</p>
+                    <div class="card-tag no-margin">Figma AI &nbsp;·&nbsp; ChatGPT &nbsp;·&nbsp; Claude &nbsp;·&nbsp; Gemini &nbsp;·&nbsp; Copilot</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- The Journey -->
+		
+        <section id="journey">
+            <div class="section-header-row">
+                <h2>THE JOURNEY</h2>
+                <span class="section-eyebrow uppercase">8+ Years Across Motion Design &amp; Animation</span>
+            </div>
+            <div class="journey-list-box">
+            	<div class="journey-list" id="home-journey-container"></div>
+            </div>
+            <!-- Journey Highlight Box -->
+            <div class="journey-highlight">
+                <span>⭐ Star Performer of the Year, 2019 (Pramati Technologies)</span>
+                <span>Diploma in Traditional &amp; 3D Animation (Vismayas Max, 2009)</span>
+            </div>
+        </section>
+
+        <section id="contact" class="contact-section">
+            <h2>GET IN TOUCH</h2>
+            
+            <div class="contact-card">
+                <a href="mailto:abbavishnu@gmail.com" class="contact-email">abbavishnu@gmail.com</a>
+                
+                <div class="contact-actions" style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px;">
+                    <a href="resume/index.html" class="btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        View Resume
+                    </a>
+                    <a href="assets/Abba_Vishnu_Resume.pdf" class="btn resume-pdf-btn" download>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download PDF Resume
+                    </a>
+                    <a href="assets/Abba_Vishnu_Resume.docx" class="btn resume-docx-btn" download>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        Download DOCX Resume
+                    </a>
+                </div>
+
+                <div class="contact-links" style="margin-bottom: 16px;">
+                    <a href="https://www.linkedin.com/in/abbavishnu" target="_blank" rel="noopener">LinkedIn</a>
+                    <span class="separator">•</span>
+                    <a href="https://vimeo.com/showcase/10034777" target="_blank" rel="noopener">Vimeo</a>
+                    <span class="separator">•</span>
+                    <a href="tel:+918547871997">+91 85478 71997</a>
+                </div>
+                <div class="contact-links" style="margin-bottom: 0;">
+                    <span style="color: var(--text-secondary); font-size: 0.85rem;"><span class="contact-location">
+                    	Available for on-site &amp; remote projects</span>
+                    <span>•</span>
+                    <span>English &nbsp;·&nbsp; Malayalam &nbsp;·&nbsp; Tamil &nbsp;·&nbsp; Hindi</span>
+                </div>
+            </div>
+
+            <div class="footer-bottom"></div>
+        </section>
+    </div>
+	<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0c3b7e7610d640f1acbdd10749776e3f"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

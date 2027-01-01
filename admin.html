@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Site admin</title>
+
+<!-- Loads your current config as the starting point (admin.html lives next to config.js) -->
+<script src="config.js"></script>
+
+<style>
+:root {
+    --bg: #111313; --card: #1b1e1e; --field: #141717; --text: #f2f3ef; --muted: #a5aaa5;
+    --accent: #d6fa74; --border: #343936; --danger: #ff8a80; --warn: #ffd37a;
+    --bar-h: 61px;
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+h2 { margin: 0 0 4px; font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+.hint { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+.bar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 11px 24px; background: rgba(17,19,19,.96); border-bottom: 1px solid var(--border); }
+.bar h1 { margin: 0; font-size: 17px; font-weight: 600; }
+.status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; flex: 1; min-width: 180px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+.dot.on { background: var(--accent); }
+.dirty { color: var(--warn); }
+.bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 13px; border-radius: 6px; cursor: pointer; background: transparent; border: 1px solid var(--border); white-space: nowrap; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #111313; font-weight: 600; }
+.btn.primary:hover { background: #e4ff95; color: #111313; }
+#btn-connect::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+#btn-connect.connected, #btn-connect.connected:hover { color: var(--accent); border-color: var(--accent); }
+#btn-connect.connected::before { background: var(--accent); }
+.helper-btn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+.helper-btn.helper-on::before { background: var(--accent); }
+#preview-failures { border: 1px solid var(--danger); border-radius: 6px; padding: 10px 14px; margin: 10px 0; font-size: 13px; overflow-wrap: anywhere; }
+.btn.quiet { opacity: .5; }
+.btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+.btn.sm { padding: 4px 9px; font-size: 13px; }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+
+.shell { display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: start; max-width: 1500px; margin: 0 auto; }
+nav.tabs { position: sticky; top: var(--bar-h); display: grid; gap: 4px; padding: 24px 12px; }
+.tab { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 6px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--muted); white-space: nowrap; }
+.tab:hover { color: var(--text); background: var(--card); }
+.tab[aria-selected="true"] { background: var(--card); color: var(--accent); font-weight: 600; }
+.tab .count { font-size: 12px; opacity: .7; font-weight: 400; }
+main { padding: 24px 24px 120px 12px; min-width: 0; }
+.view { display: grid; gap: 20px; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 22px; min-width: 0; }
+.notice { border-color: #4a4630; color: var(--warn); font-size: 14px; margin-bottom: 20px; padding: 14px 18px; }
+
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px; }
+label.f { display: grid; gap: 5px; font-size: 13px; color: var(--muted); align-content: start; }
+label.f small { font-size: 12px; opacity: .8; }
+label.f.wide { grid-column: 1 / -1; }
+label.check { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; font-size: 13px; color: var(--muted); }
+input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+input[type=text], input[type=email], input[type=search], input[type=number], select, textarea { width: 100%; padding: 8px 11px; border-radius: 6px; background: var(--field); border: 1px solid var(--border); color: var(--text); }
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
+.field-preview img { max-width: 96px; max-height: 96px; border-radius: 4px; border: 1px solid var(--border); display: block; background: #000; }
+.missing-sm { font-size: 11px; color: var(--warn); }
+details { margin-top: 18px; }
+summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+details > .fields, details > div { margin-top: 14px; }
+
+/* Add row, drop zone, toolbar */
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+.row > input[type=text], .row > input[type=search] { flex: 1; min-width: 200px; }
+.row > select { width: auto; min-width: 150px; }
+.drop { display: grid; place-items: center; text-align: center; padding: 16px; margin-bottom: 10px; cursor: pointer; border: 1px dashed var(--border); border-radius: 6px; color: var(--muted); font-size: 13px; }
+.drop:hover, .drop.over { border-color: var(--accent); background: rgba(214,250,116,.05); color: var(--text); }
+.drop strong { color: var(--text); font-weight: 500; font-size: 14px; }
+.bulk { background: var(--field); border: 1px solid var(--accent); border-radius: 6px; padding: 8px 10px; position: sticky; top: var(--bar-h); z-index: 20; }
+.bulk input[type=text] { flex: 0 1 180px; min-width: 130px; }
+.note { font-size: 12px; color: var(--muted); }
+
+/* Grid + side editor */
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.split.editing { grid-template-columns: minmax(0, 1fr) 300px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; align-content: start; }
+.grid.videos { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.tile { position: relative; background: var(--field); border: 1px solid var(--border); border-radius: 6px; padding: 6px; cursor: pointer; min-width: 0; }
+.tile:hover { border-color: var(--muted); }
+.tile.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tile.dragging, .exp.dragging { opacity: .35; }
+.thumb { position: relative; aspect-ratio: 1; background: #000; border-radius: 4px; overflow: hidden; display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
+.videos .thumb, .thumb.wide { aspect-ratio: 16 / 9; }
+.thumb img, .thumb video { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.videos .thumb img { object-fit: cover; }
+.thumb.lottie { background: #fff; color: #555; }
+.thumb .lottie-stage { width: 100%; height: 100%; pointer-events: none; }
+.thumb.missing::after { content: "File not found"; position: absolute; inset: 0; display: grid; place-items: center; background: #1a1810; color: var(--warn); }
+.cap { margin-top: 5px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap.tag { color: var(--muted); font-size: 11px; margin-top: 0; text-transform: uppercase; }
+.pick { position: absolute; top: 10px; left: 10px; z-index: 2; opacity: 0; }
+.tile:hover .pick, .pick:checked, .pick:focus-visible, .grid.selecting .pick { opacity: 1; }
+@media (hover: none) { .pick { opacity: 1; } }
+.badge { position: absolute; top: 10px; right: 10px; z-index: 2; background: var(--accent); color: #111313; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 9px; pointer-events: none; }
+.tile.drop-before::before, .tile.drop-after::before { content: ""; position: absolute; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: var(--accent); }
+.tile.drop-before::before { left: -7px; }
+.tile.drop-after::before { right: -7px; }
+.ghost { position: fixed; top: -100px; left: 0; background: var(--accent); color: #111313; font-weight: 600; font-size: 13px; padding: 8px 14px; border-radius: 6px; }
+.tile { user-select: none; }
+.empty { color: var(--muted); font-size: 14px; padding: 8px 0; grid-column: 1 / -1; }
+.editor { position: sticky; top: calc(var(--bar-h) + 12px); max-height: calc(100vh - var(--bar-h) - 24px); overflow-y: auto; display: grid; gap: 12px; background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+.editor .head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.moves { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* Collapsible experience entries */
+.exps { display: grid; gap: 10px; }
+.exp { position: relative; background: var(--field); border: 1px solid var(--border); border-radius: 6px; }
+.exp-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+.handle { cursor: grab; color: var(--muted); padding: 0 4px; user-select: none; }
+.exp-title { flex: 1; min-width: 0; background: none; border: 0; text-align: left; cursor: pointer; padding: 4px 0; }
+.exp-title span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exp-title span + span { font-size: 12px; color: var(--muted); }
+.exp-body { padding: 4px 14px 14px; }
+.exp.drop-before::before, .exp.drop-after::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px; background: var(--accent); }
+.exp.drop-before::before { top: -7px; }
+.exp.drop-after::before { bottom: -7px; }
+
+.hero-row { display: grid; grid-template-columns: 180px 1fr; gap: 14px; align-items: center; margin-bottom: 18px; }
+
+#toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 100; max-width: min(420px, calc(100vw - 32px)); }
+.toast { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: #232727; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; padding: 10px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.toast.error { border-left-color: var(--danger); }
+.toast.warn { border-left-color: var(--warn); }
+
+@media (max-width: 1050px) {
+    .split.editing { grid-template-columns: minmax(0, 1fr); }
+    .editor { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60; max-height: 70vh; border-color: var(--accent); border-radius: 12px 12px 0 0; box-shadow: 0 -12px 32px rgba(0,0,0,.6); }
+    .editor .thumb { max-width: 220px; justify-self: center; width: 100%; }
+}
+@media (max-width: 760px) {
+    .bar { position: static; padding: 10px 14px; }
+    :root { --bar-h: 0px; }
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    nav.tabs { z-index: 30; display: flex; overflow-x: auto; padding: 8px 10px; background: var(--bg); border-bottom: 1px solid var(--border); }
+    main { padding: 14px 10px 120px; }
+    .panel { padding: 14px; }
+    .grid, .grid.videos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-row { grid-template-columns: 1fr; }
+    #btn-save { position: fixed; left: 12px; bottom: 12px; z-index: 90; box-shadow: 0 4px 16px rgba(0,0,0,.6); }
+    #btn-save.quiet { opacity: 1; background: var(--card); border-color: var(--border); color: var(--muted); }
+    #toasts { bottom: 62px; }
+    .editor { padding-bottom: 62px; }
+}
+.tile { position: relative; }
+.tile:has(.feature.on) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tile:has(.pick:checked) { border: 1px dashed #fff; box-shadow: none; }
+.tile.tile.tile.active { border: 1px solid #fff; box-shadow: 0 0 0 1px #fff; }
+.tile .feature { position: absolute; top: 16px; right: 16px; z-index: 3; height: 22px; padding: 0 10px; border-radius: 999px; font-family: inherit; font-size: 11px; font-weight: 600; line-height: 20px; white-space: nowrap; cursor: pointer; background: rgba(17,19,19,.85); color: var(--accent); border: 1px solid var(--accent); transition: opacity .2s ease; }
+.tile .feature.on { background: var(--accent); color: #111313; }
+.tile .feature.auto { border-style: dashed; }
+.tile .feature.noslot { color: #c9cece; border-color: #6a7070; }
+.tile .feature.off, .tile .feature.full { opacity: 0; }
+.tile:hover .feature, .tile .feature:focus-visible { opacity: 1; }
+.tile .feature.full { color: #a9b0b0; border-color: #4a5050; cursor: not-allowed; }
+@media (hover: none) { .tile .feature.off { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+    <h1>Site admin</h1>
+    <div class="status">
+        <span class="dot" id="dot"></span>
+        <span id="status-text">Not connected</span>
+        <span class="dirty" id="dirty" hidden>· Unsaved changes</span>
+    </div>
+    <div class="bar-actions">
+        <button class="btn" id="btn-connect">Connect site folder</button>
+        <button class="btn" id="btn-preview">Preview site ↗</button>
+        <button class="btn" id="btn-open">Open config.js</button>
+        <button class="btn" id="btn-pending" hidden></button>
+        <button class="btn primary quiet" id="btn-save" title="Ctrl+S / ⌘S">Saved</button>
+    </div>
+    <input type="file" id="file-config" accept=".js,text/javascript" hidden>
+</div>
+
+<div class="shell">
+<nav class="tabs" role="tablist" aria-label="Sections" id="tabs"></nav>
+<main>
+    <div class="panel notice" id="unsupported" hidden>This browser can't write to folders directly, so Save downloads a new config.js and uploads are downloaded as files. Replace the files in your project by hand. Chrome or Edge gives you direct saving.</div>
+
+    <div class="view" data-view="profile">
+        <section class="panel">
+            <h2>Profile</h2>
+            <p class="hint">Name, title and contact details used across the site.</p>
+            <div class="fields" id="form-profile"></div>
+        </section>
+        <section class="panel">
+            <h2>Links</h2>
+            <p class="hint">Social profiles and the resume files the buttons point to.</p>
+            <div class="fields" id="form-links"></div>
+        </section>
+    </div>
+
+    <div class="view" data-view="home">
+        <section class="panel"><h2>Home page grid</h2><p class="hint">Applies to videos, Workbook and Lottie. Your picks fill columns × rows. Phones show 3.</p><div class="fields"><label class="f">Columns<input type="number" min="1" max="8" step="1" data-number-path="homeColumns"></label><label class="f">Rows<input type="number" min="1" max="8" step="1" data-number-path="homeRows"></label></div></section>
+        <section class="panel">
+            <h2>Hero banner</h2>
+            <p class="hint">The full-width video that autoplays at the top of the home page.</p>
+            <div class="row">
+                <input type="text" id="hero-video-url" placeholder="Paste a YouTube or Vimeo link" aria-label="Hero video link">
+                <button class="btn" id="btn-set-hero-video">Set video</button>
+            </div>
+            <div class="hero-row">
+                <div class="thumb wide" id="hero-vthumb"></div>
+                <div id="hero-video-current" class="note"></div>
+            </div>
+            <div class="fields" id="form-hero"></div>
+        </section>
+        <section class="panel">
+            <h2>The Journey</h2>
+            <p class="hint">Entries in the journey section on the home page. Click one to edit it, or drag ⠿ to reorder.</p>
+            <div class="row"><button class="btn" data-exp-add="homeExperience">+ Add journey item</button></div>
+            <div class="exps" id="exp-homeExperience"></div>
+        </section>
+    </div>
+
+    <div class="view" data-view="resume">
+        <section class="panel">
+            <h2>Career timeline</h2>
+            <p class="hint">Roles shown on the resume page. Click one to edit it, or drag ⠿ to reorder.</p>
+            <div class="row"><button class="btn" data-exp-add="resumeExperience">+ Add resume role</button></div>
+            <div class="exps" id="exp-resumeExperience"></div>
+        </section>
+    </div>
+
+    <div class="view" data-view="workbook">
+        <section class="panel">
+            <h2>Workbook</h2>
+            <p class="hint">Images, .webm and .mp4. Click an item to edit it; tick several to change them together. Click the Home badge to add or remove. Items marked Home are in the home page preview (phones show only the first 3). Removing keeps the file in the folder.</p>
+            <div class="fields"><label class="f">Page columns
+                    <input type="number" min="1" max="8" step="1" data-number-path="workbookMasonryColumns">
+                        
+                    </label></div>
+            <div id="col-workbookImages"></div>
+            <details>
+                <summary>Display and folder settings</summary>
+                <div class="fields">
+                    <label class="check"><input type="checkbox" data-bool-path="workbookShowTitles"> Show titles on the workbook page</label>
+                    <label class="check"><input type="checkbox" data-bool-path="workbookShowTags"> Show tags on the workbook page</label>
+                </div>
+                <div class="fields" id="form-workbook"></div>
+            </details>
+        </section>
+    </div>
+
+    <div class="view" data-view="lottie">
+        <section class="panel">
+            <h2>Lottie animations</h2>
+            <p class="hint">.json animations. Click the Home badge to add or remove. Items marked Home are in the home page preview (phones show only the first 3). Removing keeps the file in the folder.</p>
+            <div class="fields"><label class="f">Page columns
+                    <input type="number" min="1" max="8" step="1" data-number-path="lottieColumns"></label></div>
+            <div id="col-lottieFiles"></div>
+            <details>
+                <summary>Folder and player settings</summary>
+                <div class="fields" id="form-lottie"></div>
+            </details>
+        </section>
+    </div>
+
+    <div class="view" data-view="showcase">
+        <section class="panel">
+            <h2>Showcase videos</h2>
+            <p class="hint">YouTube and Vimeo videos in the showcase grid. Click the Home badge to add or remove a video.</p>
+            <div class="row">
+                <button class="btn helper-btn" id="btn-generate-previews">Create missing previews</button>
+                <button class="btn helper-btn" id="btn-redo-previews">Recreate all previews</button>
+                <span class="note" id="helper-note">Checking preview helper…</span>
+            </div>
+            <div id="preview-failures" hidden></div>
+            <div class="fields"><label class="f">Page columns
+                    <input type="number" min="1" max="8" step="1" data-number-path="showcaseVideoColumns">
+                        
+                    </label></div>
+            <div id="col-showcaseVideos"></div>
+            <details>
+                <summary>Display and numbering</summary>
+                <div class="fields">
+                    <label class="check"><input type="checkbox" id="auto-renumber" checked> Keep tag numbers in order</label>
+                    <div><button class="btn sm" id="btn-renumber">Renumber now</button></div>
+                </div>
+            </details>
+        </section>
+    </div>
+
+    <div class="view" data-view="settings">
+        <section class="panel">
+            <h2>Assets</h2>
+            <p class="hint">Settings that apply across every page of the site.</p>
+            <div class="fields" id="form-assets"></div>
+        </section>
+    </div>
+</main>
+</div>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ============================ State ============================ */
+const DEFAULTS = {
+    name: "", title: "", location: "", email: "", phone: "", phoneRaw: "",
+    heroTagline: "",
+    footerText: "Visual design, in motion.",
+    resumeFile: "assets/Resume.docx",
+    socials: { linkedin: "", vimeo: "" },
+    heroVideo: { platform: "vimeo", id: "" },
+    heroPoster: "assets/images/home/hero_poster.png",
+    workbookMasonryColumns: 3,
+    showcaseVideoColumns: 3,
+    lottieColumns: 3,
+    homeColumns: 3,
+    homeRows: 2,
+    workbookShowTitles: false,
+    workbookShowTags: false,
+    workbookImages: [],
+    workbookPath: "assets/images/workbook/",
+    fallbackImage: "assets/images/home/missing_asset_fallback.png",
+	faviconLight: "assets/images/favicon-light.svg",
+    faviconDark: "assets/images/favicon-dark.svg",
+	faviconNeutral: "assets/images/favicon-neutral.svg",
+    lottieFiles: [],
+    lottiePath: "assets/lottie/",
+    lottiePlayerSrc: "https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js",
+    showcaseVideos: [],
+    homeExperience: [],
+    resumeExperience: []
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const getPath = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
+const setPath = (o, p, v) => { const ks = p.split("."); const last = ks.pop(); ks.reduce((a, k) => a[k] ??= {}, o)[last] = v; };
+const sanitizeName = n => n.trim().replace(/[^\w.\-]+/g, "_");
+const isVideoName = n => /\.(webm|mp4)$/i.test(n || "");
+const titleFrom = n => n.replace(/\.[^.]+$/, "").replace(/^\d{4,8}(-\d{1,6})?-/, "").replace(/[-_]+/g, " ").trim() || n;
+
+let dirHandle = null;       // connected project folder
+let savedHandle = null;     // remembered from a previous visit, needs re-permission
+const vimeoCache = new Map();   // id -> oEmbed json | null
+const pendingPreviewKeys = new Set(); // newly added or changed videos, generated on Save
+const PREVIEW_HELPER_URL = "http://127.0.0.1:8765";
+
+function normalize(obj) {
+    const o = structuredClone(obj || {});
+    const out = {
+        ...structuredClone(DEFAULTS), ...o,
+        socials: { ...DEFAULTS.socials, ...(o.socials || {}) },
+        heroVideo: { ...DEFAULTS.heroVideo, ...(o.heroVideo || {}) }
+    };
+    for (const k of ["workbookImages", "lottieFiles", "showcaseVideos", "homeExperience", "resumeExperience"]) {
+        if (!Array.isArray(out[k])) out[k] = [];
+    }
+    // Older configs may list plain file names
+    out.workbookImages = out.workbookImages.map(e => typeof e === "string" ? { file: e, tag: "WORKBOOK", title: titleFrom(e) } : e);
+    out.lottieFiles = out.lottieFiles.map(e => typeof e === "string" ? { file: e, tag: "LOTTIE", title: e.replace(/\.json$/i, "") } : e);
+    // First run only: feature what the home page shows today
+    const oldHomeVideos = ["lJBK13uBVaA", "UEyhNRlB-6M", "3A0COvpltP0", "3k5LUZ--Zws", "XH-i9ZNfil8", "-r8uLPYdjSE"];
+    for (const k of ["showcaseVideos", "workbookImages", "lottieFiles"]) {
+        if (out[k].some(e => "featured" in e)) continue;
+        out[k].forEach((e, i) => e.featured = k === "showcaseVideos" ? oldHomeVideos.includes(e.id) : i < 6);
+    }
+    return out;
+}
+
+// One badge per tile: shows the state and toggles it
+function homeBadge(e, onHome, list) {
+    const slots = (parseInt(cfg.homeColumns, 10) || 3) * (parseInt(cfg.homeRows, 10) || 2);
+    const [state, label, hint] =
+        e.featured && onHome.has(e) ? ["on", "Home", "Click to remove from home"]
+        : e.featured ? ["noslot", "No slot", "Over the home limit. Click to remove"]
+        : onHome.has(e) ? ["auto", "Auto", "Filling a spare slot. Click to keep it on home"]
+        : list.filter(x => x.featured).length >= slots ? ["full", "Home full", "Remove one from home first"]
+        : ["off", "+ Home", "Click to add to home"];
+    return `<button type="button" class="feature ${state}" title="${hint}" aria-pressed="${!!e.featured}" ${state === "full" ? "aria-disabled=\"true\"" : ""}>${label}</button>`;
+}
+
+// Same rule as script.js: featured first, then the rest from the top
+function homeSet(list) {
+    const slots = (parseInt(cfg.homeColumns, 10) || 3) * (parseInt(cfg.homeRows, 10) || 2);
+    return new Set([...list.filter(e => e.featured), ...list.filter(e => !e.featured)].slice(0, slots));
+}
+
+let cfg = normalize(typeof SITE_CONFIG !== "undefined" ? SITE_CONFIG : {});
+function serialize() {
+    let s = JSON.stringify(cfg, null, 4).replace(/^(\s*)"([A-Za-z_$][\w$]*)":/gm, "$1$2:");
+    const notes = {
+        footerText: "// Footer tagline (shown after \"\u00a9 year Name \u2022\" on every page; edit from admin.html)",
+        resumeFile: "// Target resume file name",
+        socials: "// Social links",
+        heroVideo: "// Hero banner video (plays full-width at the top of the home page)",
+        workbookMasonryColumns: "// Number of masonry columns on desktop/tablet (mobile automatically uses 2)",
+        showcaseVideoColumns: "// Number of columns in the Showcase video grid on desktop; responsive breakpoints reduce it",
+        workbookShowTitles: "// Show image titles under Workbook cards",
+        workbookShowTags: "// Show image tags under Workbook cards",
+        workbookImages: "// Workbook images: each entry has a file name, a tag label, and a display title",
+        fallbackImage: "// Shown in place of ANY image or animation that fails to load, on every page",
+        lottieFiles: "// Lottie animations: each entry has a file name, a tag label, and a display title",
+        lottiePlayerSrc: "// The Lottie player library every page loads",
+        showcaseVideos: "// Unified Showcase List (YouTube & Vimeo Mixed)",
+        homeExperience: "// Home page journey items",
+        resumeExperience: "// Resume career timeline items"
+    };
+    for (const [key, note] of Object.entries(notes)) {
+        s = s.replace(new RegExp("^    " + key + ":", "m"), m => `\n    ${note}\n${m}`);
+    }
+    return "const SITE_CONFIG = " + s + ";\n";
+}
+
+function download(name, data, type = "text/javascript") {
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+let savedText = serialize();
+const isDirty = () => serialize() !== savedText;
+
+/* ============================ Toasts / status ============================ */
+function toast(msg, kind = "", undo = null) {
+    const t = document.createElement("div");
+    t.className = "toast " + kind + (undo ? " undoable" : "");
+    t.innerHTML = `<span>${esc(msg)}</span>`;
+    if (undo) {
+        const b = document.createElement("button");
+        b.className = "btn sm";
+        b.textContent = "Undo";
+        b.onclick = () => { t.remove(); undo(); };
+        t.appendChild(b);
+    }
+    $("#toasts").appendChild(t);
+    setTimeout(() => t.remove(), undo ? 10000 : kind === "error" ? 7000 : 3800);
+}
+
+function changed() {
+    const d = isDirty();
+    $("#dirty").hidden = !d;
+    $("#btn-save").textContent = d ? "Save changes" : "Saved";
+    $("#btn-save").classList.toggle("quiet", !d);
+}
+window.addEventListener("beforeunload", e => { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ============================ Tabs ============================ */
+const TABS = [["profile", "Profile"], ["home", "Home page", "homeExperience"], ["resume", "Resume", "resumeExperience"],
+    ["workbook", "Workbook", "workbookImages"], ["lottie", "Lottie", "lottieFiles"], ["showcase", "Showcase", "showcaseVideos"], ["settings", "Settings"]];
+let currentTab = "";
+
+function renderTabs() {
+    $("#tabs").innerHTML = TABS.map(([id, label, key]) =>
+        `<button class="tab" role="tab" data-tab="${id}" aria-selected="${id === currentTab}">${label}${key ? `<span class="count">${cfg[key].length}</span>` : ""}</button>`).join("");
+}
+function showTab(id) {
+    if (!TABS.some(t => t[0] === id)) id = "profile";
+    currentTab = id;
+    $$(".view").forEach(v => v.hidden = v.dataset.view !== id);
+    renderTabs();
+    history.replaceState(null, "", "#" + id);
+    window.scrollTo(0, 0);
+}
+
+/* ============================ Simple form fields ============================ */
+const FORMS = {
+    "#form-profile": [
+        ["name", "Name"], ["title", "Title"], ["location", "Location"], ["email", "Email", "email"],
+        ["phone", "Phone"], ["footerText", "Footer text"], ["heroTagline", "Hero tagline", "textarea"]
+    ],
+    "#form-links": [
+        ["socials.linkedin", "LinkedIn URL"], ["socials.vimeo", "Vimeo showcase URL"],
+        ["resumePdf", "PDF resume file path"], ["resumeDocx", "DOCX resume file path"]
+    ],
+    "#form-hero": [["heroPoster", "Poster image path", "text", "Shown before the video loads. Relative to the site root.", true]],
+    "#form-assets": [
+        ["faviconLight", "Light theme tab icon", "text", "Shown in browser tabs when the system/browser uses a light theme.", true],
+        ["faviconDark", "Dark theme tab icon", "text", "Shown in browser tabs when the system/browser uses a dark theme.", true],
+        ["faviconNeutral", "Neutral tab icon (fallback)", "text", "Shown in browser tabs, used as a fallback.", true],
+        ["fallbackImage", "Fallback image", "text", "Shown across the whole site whenever an image or animation fails to load.", true]
+    ],
+    "#form-workbook": [["workbookPath", "Workbook folder", "text", "Uploads are saved here. Keep the trailing slash."]],
+    "#form-lottie": [
+        ["lottiePath", "Lottie folder", "text", "Uploads are saved here. Keep the trailing slash."],
+        ["lottiePlayerSrc", "Lottie player URL", "text", "The animation library the site loads. Browse versions at cdnjs.com/libraries/lottie-web."]
+    ]
+};
+
+function buildForms() {
+    for (const [sel, fields] of Object.entries(FORMS)) {
+        $(sel).innerHTML = fields.map(([path, label, type = "text", note, preview]) => `
+            <label class="f ${type === "textarea" ? "wide" : ""}">${esc(label)}
+                ${type === "textarea"
+                    ? `<textarea data-path="${path}" rows="3" spellcheck="true"></textarea>`
+                    : `<input type="${type}" data-path="${path}" autocomplete="off" spellcheck="false">`}
+                ${note ? `<small>${esc(note)}</small>` : ""}
+                ${preview ? `<span class="field-preview"><img data-preview-for="${path}" alt="" hidden><span class="missing-sm" hidden>Not found at that path</span></span>` : ""}
+            </label>`).join("");
+    }
+}
+function updateFieldPreview(path) {
+    const img = $(`[data-preview-for="${CSS.escape(path)}"]`);
+    if (!img) return;
+    const val = getPath(cfg, path);
+    const missing = img.nextElementSibling;
+    if (!val) { img.hidden = true; missing.hidden = true; return; }
+    img.onload = () => { img.hidden = false; missing.hidden = true; };
+    img.onerror = () => { img.hidden = true; missing.hidden = false; };
+    img.src = val;
+}
+function refreshForms() {
+    $$("[data-path]").forEach(el => { el.value = getPath(cfg, el.dataset.path) ?? ""; updateFieldPreview(el.dataset.path); });
+    $$("[data-bool-path]").forEach(el => { el.checked = getPath(cfg, el.dataset.boolPath) === true; });
+    $$("[data-number-path]").forEach(el => {
+        const value = Number(getPath(cfg, el.dataset.numberPath));
+        el.value = Number.isFinite(value) && value > 0 ? String(value) : String(DEFAULTS[el.dataset.numberPath] || 3);
+    });
+}
+const dial = p => { const d = String(p ?? "").replace(/[^\d]/g, ""); return d ? "+" + d : ""; };
+
+/* ============================ Folder access ============================ */
+const kv = {
+    db: () => new Promise((res, rej) => { const r = indexedDB.open("site-admin", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }),
+    async get(k) { const db = await this.db(); return new Promise((res, rej) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+    async set(k, v) { const db = await this.db(); return new Promise((res, rej) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+};
+
+async function dirFor(path, create) {
+    let d = dirHandle;
+    for (const part of path.split("/").filter(Boolean)) {
+        if (part === "." || part === "..") throw new Error("Folder path can't contain . or ..");
+        d = await d.getDirectoryHandle(part, { create });
+    }
+    return d;
+}
+const workbookDir = create => dirFor(cfg.workbookPath, create);
+const lottieDir = create => dirFor(cfg.lottiePath, create);
+const writeImage = (name, file) => writeFileTo(cfg.workbookPath, name, file);
+const writeLottieFile = (name, file) => writeFileTo(cfg.lottiePath, name, file);
+
+function parseConfigText(text) {
+    const obj = new Function(text + "\n;return typeof SITE_CONFIG !== 'undefined' ? SITE_CONFIG : null;")();
+    if (!obj) throw new Error("No SITE_CONFIG found in that file.");
+    return obj;
+}
+
+/* ============================ Videos (helpers) ============================ */
+const pad = n => String(n).padStart(2, "0");
+
+function autoLink(v) {
+    if (v.platform === "youtube") return `https://youtu.be/${v.id}`;
+    return (cfg.socials.vimeo || "").includes("/showcase/")
+        ? `${cfg.socials.vimeo.split("?")[0]}?video=${v.id}`
+        : `https://vimeo.com/${v.id}`;
+}
+
+function parseVideoUrl(raw) {
+    let u;
+    try { u = new URL(raw.trim()); } catch { return null; }
+    const h = u.hostname.replace(/^www\./, "");
+    if (h === "youtu.be") return { platform: "youtube", id: u.pathname.slice(1).split("/")[0] };
+    if (h.endsWith("youtube.com")) {
+        const m = u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{6,})/);
+        const id = u.searchParams.get("v") || (m && m[1]);
+        return id ? { platform: "youtube", id } : null;
+    }
+    if (h.endsWith("vimeo.com")) {
+        const id = u.searchParams.get("video") || (u.pathname.match(/\/(\d{6,})(?:\/|$)/) || [])[1];
+        return id ? { platform: "vimeo", id } : null;
+    }
+    return null;
+}
+
+async function vimeoMeta(id) {
+    if (vimeoCache.has(id)) return vimeoCache.get(id);
+    let m = null;
+    try {
+        const r = await fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent("https://vimeo.com/" + id)}`);
+        if (r.ok) m = await r.json();
+    } catch {}
+    vimeoCache.set(id, m);
+    return m;
+}
+
+async function youtubeTitle(id) {
+    try {
+        const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent("https://www.youtube.com/watch?v=" + id)}`);
+        if (r.ok) return (await r.json()).title || "";
+    } catch {}
+    return "";
+}
+function setThumb(el, v) {
+    const key = `${v.platform}:${v.id}`;
+    el.dataset.key = key;
+    el.textContent = "No preview";
+    const show = src => { el.innerHTML = `<img alt="" loading="lazy" src="${esc(src)}">`; };
+    if (v.platform === "youtube" && v.id) show(`https://img.youtube.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg`);
+    else if (v.platform === "vimeo" && v.id) vimeoMeta(v.id).then(m => { if (m?.thumbnail_url && el.dataset.key === key) show(m.thumbnail_url); });
+}
+function videoKey(video) { return `${video.platform}:${video.id}`; }
+
+async function requestPreviewGeneration(videos, overwrite) {
+    if (!videos.length) return { results: [] };
+    const response = await fetch(`${PREVIEW_HELPER_URL}/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ overwrite, videos: videos.map(v => ({ platform: v.platform, id: String(v.id) })) })
+    });
+    if (!response.ok) throw new Error(`Preview helper returned HTTP ${response.status}.`);
+    const data = await response.json();
+    if (!Array.isArray(data.results)) throw new Error(data.error || "Unexpected response from preview helper.");
+    return data;
+}
+
+async function generatePreviewsFor(entries, { saveAfter = false, quiet = false, overwrite = false } = {}) {
+    if (generating) { toast("Previews are already being generated.", "warn"); return false; }
+    const unique = [...new Map(entries.filter(v => v && v.platform && v.id).map(v => [videoKey(v), v])).values()];
+    if (!unique.length) {
+        if (!quiet) toast("There are no videos waiting for previews.");
+        return true;
+    }
+    const button = $(overwrite ? "#btn-redo-previews" : "#btn-generate-previews");
+    const oldLabel = button.textContent;
+    const buttons = $$(".helper-btn");
+    const failures = [];
+    let pathsChanged = false;
+    generating = true;
+    buttons.forEach(b => b.disabled = true);
+    $("#preview-failures").hidden = true;
+    try {
+        // One request per video, so a long batch can't time out in the browser.
+        const data = { results: [] };
+        for (const [i, v] of unique.entries()) {
+            button.textContent = `Generating ${i + 1} of ${unique.length}…`;
+            data.results.push(...(await requestPreviewGeneration([v], overwrite)).results);
+        }
+        let made = 0, failed = 0, skipped = 0;
+        for (const result of data.results) {
+            const video = cfg.showcaseVideos.find(v => v.platform === result.platform && String(v.id) === String(result.id));
+            if (result.preview && video) {
+                if (video.preview !== result.preview) pathsChanged = true;
+                video.preview = result.preview;
+                pendingPreviewKeys.delete(videoKey(video));
+                if (result.status === "created") made++;
+                else skipped++;
+            } else if (result.error) {
+                failed++;
+                failures.push(`${video?.title || result.id}: ${result.error}`);
+            }
+        }
+        changed();
+        if (!quiet) {
+            const parts = [];
+            if (made) parts.push(`${made} created`);
+            if (skipped) parts.push(`${skipped} already existed`);
+            if (failed) parts.push(`${failed} failed`);
+            toast(parts.join(" · ") || "No previews were generated.", failed ? "warn" : "");
+        }
+        if (saveAfter && pathsChanged) await save();
+        return failed === 0;
+    } catch (error) {
+        if (!quiet) toast(`Couldn't reach the local preview helper. Start start_preview_helper.bat first. ${error.message}`, "error");
+        return false;
+    } finally {
+        generating = false;
+        buttons.forEach(b => b.disabled = false);
+        button.textContent = oldLabel;
+        showFailures(failures);
+    }
+}
+
+let generating = false;
+
+function showFailures(list) {
+    const box = $("#preview-failures");
+    box.hidden = !list.length;
+    box.replaceChildren(...list.map(text => Object.assign(document.createElement("div"), { textContent: text })));
+}
+
+async function checkHelper() {
+    let on = false;
+    try { on = (await fetch(`${PREVIEW_HELPER_URL}/health`)).ok; } catch {}
+    $$(".helper-btn").forEach(b => b.classList.toggle("helper-on", on));
+    $("#helper-note").textContent = on ? "Preview helper is running." : "Preview helper is not running. Start start_preview_helper.bat.";
+}
+
+async function generateMissingPreviews(overwrite) {
+    // All YouTube videos: without overwrite, the helper keeps existing files and creates only the missing ones.
+    const videos = cfg.showcaseVideos.filter(v => v.platform === "youtube");
+    if (!videos.length) { toast("There are no YouTube videos in the Showcase."); return; }
+    await generatePreviewsFor(videos, { saveAfter: true, overwrite });
+}
+
+function renumberTags() {
+    cfg.showcaseVideos.forEach((v, i) => {
+        if (/^\s*\d+\s*\//.test(v.tag || "")) v.tag = v.tag.replace(/^\s*\d+\s*\/\s*/, `${pad(i + 1)} / `);
+    });
+}
+const maybeRenumber = () => { if ($("#auto-renumber").checked) renumberTags(); };
+
+/* ============================ Collections ============================ */
+const NUM = /^\s*\d+\s*\/\s*/;
+const COLLECTIONS = {
+    workbookImages: {
+        noun: "item", defaultTag: "WORKBOOK", home: true, pathKey: "workbookPath",
+        accept: "image/*,video/webm,video/mp4,.webm,.mp4",
+        ok: f => f.type.startsWith("image/") || /\.(webm|mp4)$/i.test(f.name),
+        drop: "Drop images or videos here, or click to choose",
+        namePlaceholder: "Or add a file already in the folder, e.g. sketch_07.jpg"
+    },
+    lottieFiles: {
+        noun: "animation", defaultTag: "LOTTIE", home: true, pathKey: "lottiePath",
+        accept: ".json,application/json",
+        ok: f => /\.json$/i.test(f.name),
+        drop: "Drop .json files here, or click to choose",
+        namePlaceholder: "Or add a file already in the folder, e.g. Loader.json"
+    },
+    showcaseVideos: { noun: "video", videos: true, home: true }
+};
+for (const [key, c] of Object.entries(COLLECTIONS)) {
+    Object.assign(c, { key, active: null, picked: new Set(), search: "", tag: "", showTech: false, pending: new Map() });
+}
+
+const tagLabel = (c, e) => String(e.tag || "").replace(c.videos ? NUM : /^$/, "").trim();
+const labelsOf = c => [...new Set(cfg[c.key].map(e => tagLabel(c, e)).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+const isFiltered = c => !!(c.search.trim() || c.tag || c.homeOnly);
+function matches(c, e) {
+    if (c.tag && tagLabel(c, e) !== c.tag) return false;
+    if (c.homeOnly && !e.featured && !homeSet(cfg[c.key]).has(e)) return false;
+    const q = c.search.trim().toLowerCase();
+    return !q || [e.title, e.tag, e.file, e.id].some(s => String(s || "").toLowerCase().includes(q));
+}
+
+/* ---------- Previews ---------- */
+const urls = new Map();   // "collection/name" -> object URL or path
+async function fileUrl(c, name) {
+    const k = c.key + "/" + name;
+    if (urls.has(k)) return urls.get(k);
+    let url = null;
+    try {
+        if (c.pending.has(name)) url = URL.createObjectURL(c.pending.get(name));
+        else if (dirHandle) url = URL.createObjectURL(await (await (await dirFor(cfg[c.pathKey], false)).getFileHandle(name)).getFile());
+        else url = cfg[c.pathKey] + encodeURIComponent(name);
+    } catch { /* not found */ }
+    if (url) urls.set(k, url);
+    return url;
+}
+function clearUrls() {
+    urls.forEach(u => { if (u.startsWith("blob:")) URL.revokeObjectURL(u); });
+    urls.clear();
+}
+
+let lottieLoading = null;
+function loadLottieLib() {
+    if (window.lottie) return Promise.resolve();
+    return lottieLoading ||= new Promise((res, rej) => {
+        const s = document.createElement("script");
+        s.src = cfg.lottiePlayerSrc;
+        s.onload = res;
+        s.onerror = () => { lottieLoading = null; s.remove(); rej(new Error("player unavailable")); };
+        document.head.appendChild(s);
+    });
+}
+
+// Media loads and plays only while on screen
+const watcher = new IntersectionObserver(entries => entries.forEach(({ target: el, isIntersecting }) => {
+    const m = el._media;
+    if (isIntersecting) {
+        if (!m) return;
+        if (!el._started) { el._started = true; m.start(); } else m.play?.();
+    } else m?.pause?.();
+}), { rootMargin: "150px" });
+
+function dropMedia(root) {
+    $$(".thumb", root).forEach(el => { watcher.unobserve(el); el._media?.destroy?.(); el._media = null; el._started = false; });
+}
+
+function mountThumb(c, e, el) {
+    if (c.videos) { setThumb(el, e); return; }
+    const name = e.file || "";
+    const missing = () => el.classList.add("missing");
+    if (c.key === "lottieFiles") {
+        el.classList.add("lottie");
+        let anim = null, dead = false;
+        el._media = {
+            async start() {
+                try {
+                    const url = await fileUrl(c, name);
+                    const [data] = await Promise.all([fetch(url).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => null), loadLottieLib().catch(() => null)]);
+                    if (dead) return;
+                    if (!window.lottie || !data) { el.textContent = window.lottie ? "Preview unavailable" : "Player unavailable"; return; }
+                    const stage = document.createElement("div");
+                    stage.className = "lottie-stage";
+                    el.replaceChildren(stage);
+                    anim = lottie.loadAnimation({ container: stage, renderer: "svg", loop: true, autoplay: true, animationData: data, assetsPath: cfg.lottiePath });
+                } catch { missing(); }
+            },
+            play: () => anim?.play(), pause: () => anim?.pause(), destroy: () => { dead = true; anim?.destroy(); }
+        };
+    } else if (isVideoName(name)) {
+        const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "metadata" });
+        v.onerror = missing;
+        el.appendChild(v);
+        const play = () => v.play().catch(() => {});
+        el._media = { start: async () => { const u = await fileUrl(c, name); if (u) { v.src = u; play(); } else missing(); }, play, pause: () => v.pause() };
+    } else {
+        const img = Object.assign(document.createElement("img"), { alt: "" });
+        img.onerror = missing;
+        el.appendChild(img);
+        el._media = { start: async () => { const u = await fileUrl(c, name); if (u) img.src = u; else missing(); } };
+    }
+    watcher.observe(el);
+}
+
+/* ---------- Layout ---------- */
+function buildCollection(c) {
+    const root = $("#col-" + c.key);
+    root.innerHTML = `
+        ${c.videos ? `
+            <div class="row">
+                <input type="text" data-add-input placeholder="Paste a YouTube or Vimeo link" aria-label="Video link">
+                <button class="btn" data-do="add">+ Add video</button>
+            </div>` : `
+            <div class="drop" tabindex="0" role="button"><strong>${c.drop}</strong></div>
+            <input type="file" data-file accept="${c.accept}" multiple hidden>
+            <div class="row">
+                <input type="text" data-add-input placeholder="${c.namePlaceholder}" aria-label="File name to add">
+                <button class="btn" data-do="add">Add name</button>
+            </div>`}
+        <div class="row">
+            <input type="search" data-search placeholder="Search by title, tag or name" aria-label="Search">
+            <select data-tagfilter aria-label="Filter by tag"></select>
+            <button class="btn sm" data-homeonly aria-pressed="false">Home only</button>
+            <button class="btn sm" data-do="select-all">Select all shown</button>
+            <button class="btn sm" data-do="shuffle">🔀 Randomize order</button>
+        </div>
+        <p class="note" data-slots></p>
+        <div class="row bulk" hidden>
+            <strong data-picked></strong>
+            <input type="text" data-bulk-tag list="tags-${c.key}" placeholder="New tag" aria-label="New tag for selected">
+            <button class="btn sm" data-do="bulk-tag">Set tag</button>
+            <button class="btn sm" data-do="bulk-top">Move to top</button>
+            <button class="btn sm" data-do="bulk-bottom">Move to bottom</button>
+            <button class="btn sm danger" data-do="bulk-remove">Remove</button>
+            <button class="btn sm" data-do="clear">Clear</button>
+        </div>
+        <p class="note" data-count></p>
+        <datalist id="tags-${c.key}"></datalist>
+        <div class="split">
+            <div class="grid ${c.videos ? "videos" : ""}"></div>
+            <aside class="editor" aria-label="Edit ${c.noun}" hidden></aside>
+        </div>`;
+
+    const input = $("[data-add-input]", root);
+    input.onkeydown = e => { if (e.key === "Enter") addByInput(c); };
+    $("[data-homeonly]", root).onclick = e => {
+        c.homeOnly = !c.homeOnly;
+        e.currentTarget.setAttribute("aria-pressed", c.homeOnly);
+        e.currentTarget.classList.toggle("primary", c.homeOnly);
+        renderGrid(c);
+    };
+    $("[data-search]", root).oninput = e => { c.search = e.target.value; renderGrid(c); };
+    $("[data-tagfilter]", root).onchange = e => { c.tag = e.target.value; renderGrid(c); };
+
+    if (!c.videos) {
+        const drop = $(".drop", root), file = $("[data-file]", root);
+        drop.onclick = () => file.click();
+        drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } };
+        file.onchange = () => { addFiles(c, [...file.files]); file.value = ""; };
+        ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+        ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+        drop.addEventListener("drop", e => addFiles(c, [...e.dataTransfer.files]));
+    }
+
+    root.addEventListener("click", e => {
+        const star = e.target.closest(".feature");
+        if (star) {
+            const item = cfg[c.key][+star.closest(".tile").dataset.idx];
+            if (star.classList.contains("full")) return toast("Home is full. Remove one first.", "warn");
+            item.featured = !item.featured;
+            renderGrid(c);
+            renderEditor(c);
+            changed();
+            return;
+        }
+        const act = e.target.closest("[data-do]")?.dataset.do;
+        if (act) { collectionAction(c, act); return; }
+        const tile = e.target.closest(".tile");
+        if (!tile) return;
+        const item = cfg[c.key][+tile.dataset.idx];
+        const box = $(".pick", tile), onBox = e.target === box;
+        const toggle = onBox || e.ctrlKey || e.metaKey;
+        if (e.shiftKey) {
+            const shown = cfg[c.key].filter(x => matches(c, x));
+            const a = shown.indexOf(shown.includes(c.anchor) ? c.anchor : item), b = shown.indexOf(item);
+            shown.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => c.picked.add(x));
+        } else if (toggle) {
+            const on = onBox ? box.checked : !c.picked.has(item);
+            on ? c.picked.add(item) : c.picked.delete(item);
+            c.anchor = item;
+        } else { c.anchor = item; openEditor(c, item); return; }
+        $$(".tile", root).forEach(t => $(".pick", t).checked = c.picked.has(cfg[c.key][+t.dataset.idx]));
+        syncBulk(c);
+    });
+    $(".grid", root).addEventListener("keydown", e => {
+        if ((e.key === "Enter" || e.key === " ") && e.target.matches(".tile")) { e.preventDefault(); openEditor(c, cfg[c.key][+e.target.dataset.idx]); }
+    });
+
+    enableDragSort($(".grid", root), ".tile", "x", () => cfg[c.key], () => { if (c.videos) maybeRenumber(); changed(); renderGrid(c); renderEditor(c); },
+        item => c.picked.has(item) ? [...c.picked] : [item]);
+}
+
+function renderTagOptions(c) {
+    const root = $("#col-" + c.key), labels = labelsOf(c);
+    if (c.tag && !labels.includes(c.tag)) c.tag = "";
+    $("[data-tagfilter]", root).innerHTML = `<option value="">All tags</option>` +
+        labels.map(l => `<option value="${esc(l)}" ${l === c.tag ? "selected" : ""}>${esc(l)} (${cfg[c.key].filter(e => tagLabel(c, e) === l).length})</option>`).join("");
+    $("datalist", root).innerHTML = labels.map(l => `<option value="${esc(l)}">`).join("");
+}
+
+function caption(c, e) {
+    return `<div class="cap">${esc(e.title || e.file || e.id || "Untitled")}</div><div class="cap tag">${esc(e.tag)}</div>`;
+}
+
+function renderGrid(c) {
+    const root = $("#col-" + c.key), grid = $(".grid", root), list = cfg[c.key];
+    renderTagOptions(c);
+    dropMedia(grid);
+    grid.innerHTML = "";
+    let shown = 0;
+    const onHome = homeSet(list);
+    list.forEach((e, i) => {
+        if (!matches(c, e)) return;
+        shown++;
+        const tile = document.createElement("div");
+        tile.className = "tile" + (e === c.active ? " active" : "");
+        tile.dataset.idx = i;
+        tile.tabIndex = 0;
+        tile.draggable = !isFiltered(c);
+        tile.innerHTML = `
+            <input type="checkbox" class="pick" aria-label="Select ${esc(e.title || e.file || e.id)}" ${c.picked.has(e) ? "checked" : ""}>
+            ${homeBadge(e, onHome, list)}
+            <div class="thumb"></div>
+            <div class="info">${caption(c, e)}</div>`;
+        grid.appendChild(tile);
+        mountThumb(c, e, $(".thumb", tile));
+    });
+    if (!shown) grid.innerHTML = `<p class="empty">${list.length ? "Nothing matches. Clear the search or tag filter." : "Nothing here yet. Add something above."}</p>`;
+    $("[data-count]", root).textContent = isFiltered(c)
+        ? `Showing ${shown} of ${list.length}. Clear the filter to drag and reorder.`
+        : `${list.length} ${c.noun}${list.length === 1 ? "" : "s"}. Drag to reorder. Tick, Ctrl/⌘-click or Shift-click to select several, then drag any one of them.`;
+    const slots = (parseInt(cfg.homeColumns, 10) || 3) * (parseInt(cfg.homeRows, 10) || 2);
+    const picked = list.filter(e => e.featured).length;
+    $("[data-slots]", root).textContent = `${Math.min(picked, slots)} of ${slots} home slots picked` + (picked > slots ? `, ${picked - slots} over the limit` : "");
+    syncBulk(c);
+    renderTabs();
+}
+
+function syncBulk(c) {
+    const root = $("#col-" + c.key);
+    c.picked.forEach(e => { if (!cfg[c.key].includes(e)) c.picked.delete(e); });
+    $(".bulk", root).hidden = !c.picked.size;
+    const hiddenCount = [...c.picked].filter(e => !matches(c, e)).length;
+    $("[data-picked]", root).textContent = `${c.picked.size} selected${hiddenCount ? ` (${hiddenCount} hidden by filter)` : ""}`;
+    $(".grid", root).classList.toggle("selecting", c.picked.size > 0);
+}
+
+/* ---------- Side editor ---------- */
+function openEditor(c, item) {
+    c.active = item;
+    $$("#col-" + c.key + " .tile").forEach(t => t.classList.toggle("active", cfg[c.key][+t.dataset.idx] === item));
+    renderEditor(c);
+}
+
+function renderEditor(c) {
+    const root = $("#col-" + c.key), box = $(".editor", root), list = cfg[c.key], e = c.active;
+    const i = list.indexOf(e);
+    dropMedia(box);
+    box.hidden = i < 0;
+    $(".split", root).classList.toggle("editing", i >= 0);
+    if (i < 0) { c.active = null; box.innerHTML = ""; return; }
+    const field = (name, label, extra = "") => `<label class="f">${label}<input type="text" data-field="${name}" value="${esc(e[name])}" ${extra}></label>`;
+    box.innerHTML = `
+        <div class="head"><span>${i + 1} of ${list.length}${homeSet(list).has(e) ? " · on home page" : ""}</span><button class="btn sm" data-do="close">Close</button></div>
+        <div class="thumb"></div>
+        ${field("title", "Title")}
+        ${c.videos
+            ? field("tag", "Tag", 'spellcheck="false"')
+            : field("tag", "Tag", `list="tags-${c.key}" spellcheck="false"`)}
+        ${c.videos ? field("link", "Link", 'spellcheck="false"') : ""}
+        <button class="btn sm" data-do="tech" aria-expanded="${c.showTech}">${c.showTech ? "Hide" : "Show"} ${c.videos ? "platform & video ID" : "file name"}</button>
+        ${!c.showTech ? "" : c.videos ? `
+            <label class="f">Platform<select data-field="platform">
+                <option value="youtube" ${e.platform === "youtube" ? "selected" : ""}>YouTube</option>
+                <option value="vimeo" ${e.platform === "vimeo" ? "selected" : ""}>Vimeo</option></select></label>
+            ${field("id", "Video ID", 'spellcheck="false"')}` : field("file", "File name", 'spellcheck="false"')}
+        <div class="moves">
+            <button class="btn sm" data-do="top" ${i === 0 ? "disabled" : ""}>Move to top</button>
+            <button class="btn sm" data-do="bottom" ${i === list.length - 1 ? "disabled" : ""}>Move to bottom</button>
+            <button class="btn sm" data-do="earlier" ${i === 0 ? "disabled" : ""}>← Earlier</button>
+            <button class="btn sm" data-do="later" ${i === list.length - 1 ? "disabled" : ""}>Later →</button>
+        </div>
+        ${c.videos && e.platform === "youtube" ? '<button class="btn sm" data-do="redo">Recreate preview</button>' : ""}
+        <button class="btn danger" data-do="remove">Remove from list</button>`;
+    mountThumb(c, e, $(".thumb", box));
+
+    $$("[data-field]", box).forEach(el => {
+        const f = el.dataset.field;
+        if (f === "file") {
+            el.onchange = () => renameFile(c, e, el);
+            return;
+        }
+        el.oninput = () => {
+            const wasAuto = c.videos && (f === "id" || f === "platform") && e.link === autoLink(e);
+            e[f] = el.value;
+            if (c.videos && (f === "id" || f === "platform")) e.preview = "";
+            if (wasAuto) { e.link = autoLink(e); $('[data-field="link"]', box).value = e.link; }
+            const tile = $(`.tile[data-idx="${list.indexOf(e)}"]`, root);
+            if (tile) $(".info", tile).innerHTML = caption(c, e);
+            changed();
+        };
+        el.onchange = () => {
+            if (f === "tag" || f === "title") { e[f] = el.value.trim(); el.value = e[f]; changed(); }
+            if (f === "tag") renderGrid(c);
+            if (f === "id" || f === "platform") {
+                if (c.videos && e.id && /^[\w-]+$/.test(String(e.id))) pendingPreviewKeys.add(videoKey(e));
+                renderGrid(c); renderEditor(c);
+            }
+        };
+    });
+}
+
+function renameFile(c, e, el) {
+    let name = sanitizeName(el.value);
+    if (name && c.key === "lottieFiles" && !/\.json$/i.test(name)) name += ".json";
+    if (!name || name === e.file) { el.value = e.file; return; }
+    if (c.pending.has(e.file)) { c.pending.set(name, c.pending.get(e.file)); c.pending.delete(e.file); }
+    else toast("Name changed in the list only. Rename the file in the folder to match.", "warn");
+    e.file = name;
+    changed(); updateStatus(); renderGrid(c); renderEditor(c);
+}
+
+/* ---------- Actions ---------- */
+function collectionAction(c, act) {
+    const list = cfg[c.key], e = c.active, i = list.indexOf(e);
+    const redraw = () => { if (c.videos) maybeRenumber(); changed(); renderGrid(c); renderEditor(c); };
+    const reorder = (items, toTop) => {
+        const moving = list.filter(x => items.includes(x)), rest = list.filter(x => !items.includes(x));
+        list.splice(0, list.length, ...(toTop ? [...moving, ...rest] : [...rest, ...moving]));
+        redraw();
+    };
+    switch (act) {
+        case "add": addByInput(c); break;
+        case "redo": generatePreviewsFor([e], { saveAfter: true, overwrite: true }); break;
+        case "shuffle": {
+            if (list.length < 2) return;
+            const before = [...list];
+            do {
+                for (let n = list.length - 1; n > 0; n--) {
+                    const j = Math.floor(Math.random() * (n + 1));
+                    [list[n], list[j]] = [list[j], list[n]];
+                }
+            } while (list.every((x, n) => x === before[n]));
+            redraw();
+            toast("Order randomized.", "", () => {
+                // anything added since stays at the top; anything removed since stays removed
+                list.splice(0, list.length, ...list.filter(x => !before.includes(x)), ...before.filter(x => list.includes(x)));
+                redraw();
+            });
+            break;
+        }
+        case "select-all": list.filter(x => matches(c, x)).forEach(x => c.picked.add(x)); renderGrid(c); break;
+        case "clear": c.picked.clear(); renderGrid(c); break;
+        case "close": c.active = null; renderGrid(c); renderEditor(c); break;
+        case "tech": c.showTech = !c.showTech; renderEditor(c); break;
+        case "top": reorder([e], true); break;
+        case "bottom": reorder([e], false); break;
+        case "earlier": if (move(list, i, -1)) redraw(); break;
+        case "later": if (move(list, i, 1)) redraw(); break;
+        case "remove": removeItems(c.key, [e], redraw); break;
+        case "bulk-top": reorder([...c.picked], true); break;
+        case "bulk-bottom": reorder([...c.picked], false); break;
+        case "bulk-remove": removeItems(c.key, [...c.picked], redraw); break;
+        case "bulk-tag": {
+            const input = $("[data-bulk-tag]", $("#col-" + c.key));
+            const label = input.value.trim();
+            if (!label) { toast("Type the new tag first.", "warn"); input.focus(); return; }
+            const before = [...c.picked].map(x => [x, x.tag]);
+            before.forEach(([x]) => { x.tag = c.videos ? (String(x.tag || "").match(NUM)?.[0] || "") + label : label; });
+            input.value = "";
+            redraw();
+            toast(`Tagged ${before.length} as ${label}.`, "", () => { before.forEach(([x, t]) => x.tag = t); redraw(); });
+            break;
+        }
+    }
+}
+
+const move = (arr, i, d) => { const j = i + d; if (i < 0 || j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; };
+
+// Removes entries and offers Undo, which puts them back where they were
+function removeItems(key, items, redraw) {
+    const list = cfg[key];
+    const gone = list.map((item, at) => ({ item, at })).filter(x => items.includes(x.item));
+    if (!gone.length) return;
+    for (let n = gone.length - 1; n >= 0; n--) list.splice(gone[n].at, 1);
+    redraw(); updateStatus();
+    const what = gone.length === 1 ? `“${gone[0].item.title || gone[0].item.file || gone[0].item.id || "item"}”` : `${gone.length} items`;
+    toast(`Removed ${what}.`, "", () => {
+        gone.forEach(({ item, at }) => list.splice(Math.min(at, list.length), 0, item));
+        redraw(); updateStatus();
+    });
+}
+
+/* ---------- Adding ---------- */
+async function existsInFolder(path, name) {
+    if (!dirHandle) return false;
+    try { await (await dirFor(path, false)).getFileHandle(name); return true; } catch { return false; }
+}
+async function writeFileTo(path, name, file) {
+    const fh = await (await dirFor(path, true)).getFileHandle(name, { create: true });
+    const w = await fh.createWritable();
+    await w.write(file);
+    await w.close();
+}
+async function uniqueName(c, name, batch = []) {
+    const dot = name.lastIndexOf(".");
+    const base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : "";
+    let candidate = name, i = 1;
+    while (batch.some(e => e.file === candidate) || cfg[c.key].some(e => e.file === candidate) || c.pending.has(candidate) || await existsInFolder(cfg[c.pathKey], candidate)) {
+        candidate = `${base}-${i++}${ext}`;
+    }
+    return candidate;
+}
+const newEntry = (c, name) => ({ file: name, tag: c.defaultTag, title: titleFrom(name) });
+
+function reveal(c, item) {
+    c.search = ""; c.tag = "";
+    c.homeOnly = false;
+    const homeBtn = $("[data-homeonly]", $("#col-" + c.key));
+    homeBtn.setAttribute("aria-pressed", "false");
+    homeBtn.classList.remove("primary");
+    $("[data-search]", $("#col-" + c.key)).value = "";
+    c.active = item;
+    renderGrid(c); renderEditor(c);
+    $(`#col-${c.key} .tile.active`)?.scrollIntoView({ block: "nearest" });
+}
+
+async function addFiles(c, fileList) {
+    const files = fileList.filter(c.ok);
+    if (!files.length) { toast("None of those files are a supported type.", "warn"); return; }
+    const fresh = [];
+    for (const f of files) {
+        try {
+            const name = await uniqueName(c, sanitizeName(f.name), fresh);
+            if (dirHandle) await writeFileTo(cfg[c.pathKey], name, f); else c.pending.set(name, f);
+            fresh.push(newEntry(c, name));
+        } catch (e) { toast(`Couldn't save ${f.name}: ${e.message}`, "error"); }
+    }
+    const added = fresh.length;
+    if (!added) return;
+    cfg[c.key].unshift(...fresh);
+    changed(); updateStatus(); reveal(c, fresh[0]);
+    toast(dirHandle ? `Saved ${added} file${added > 1 ? "s" : ""} to the folder. Press Save to update config.js.`
+                    : `Added ${added}. Download the new files and put them in ${cfg[c.pathKey]}`, dirHandle ? "" : "warn");
+}
+
+async function addByInput(c) {
+    const input = $("[data-add-input]", $("#col-" + c.key));
+    if (c.videos) { await addVideo(c, input); return; }
+    let name = sanitizeName(input.value);
+    if (!name) return;
+    if (c.key === "lottieFiles" && !/\.json$/i.test(name)) name += ".json";
+    if (cfg[c.key].some(e => e.file === name)) { toast("That name is already in the list.", "warn"); return; }
+    const item = newEntry(c, name);
+    cfg[c.key].unshift(item);
+    input.value = "";
+    changed(); reveal(c, item);
+}
+
+async function addVideo(c, input) {
+    const parsed = parseVideoUrl(input.value);
+    if (!parsed) { toast("That doesn't look like a YouTube or Vimeo link.", "warn"); return; }
+    const exists = () => cfg.showcaseVideos.some(v => v.platform === parsed.platform && v.id === parsed.id);
+    if (exists()) { toast("That video is already in the list.", "warn"); return; }
+    const button = $('[data-do="add"]', $("#col-" + c.key));
+    button.disabled = true;
+    const title = parsed.platform === "youtube" ? await youtubeTitle(parsed.id) : ((await vimeoMeta(parsed.id))?.title || "");
+    button.disabled = false;
+    if (exists()) return;
+
+    const sameKind = [...cfg.showcaseVideos].reverse().find(v => v.platform === parsed.platform);
+    const label = (sameKind && tagLabel(c, sameKind)) || parsed.platform.toUpperCase();
+    const video = { platform: parsed.platform, id: parsed.id, tag: `${pad($("#auto-renumber").checked ? 1 : cfg.showcaseVideos.length + 1)} / ${label}`, title, link: "" };
+    video.link = autoLink(video);
+    cfg.showcaseVideos.unshift(video);
+    pendingPreviewKeys.add(videoKey(video));
+    input.value = "";
+    maybeRenumber(); changed(); reveal(c, video);
+    if (!title) {
+        toast("Added. Couldn't fetch the title, so type it in.", "warn");
+        $('#col-showcaseVideos [data-field="title"]').focus();
+    }
+}
+
+/* ============================ Journey & resume entries ============================ */
+const EXPERIENCE = {
+    homeExperience: {
+        fields: [["year", "Year / period"], ["title", "Title"], ["tag", "Tag / company"], ["description", "Description", "textarea"]],
+        summary: e => [e.title, [e.year, e.tag].filter(Boolean).join(" · ")],
+        blank: () => ({ year: String(new Date().getFullYear()), title: "New Role", tag: "Company", description: "Role description..." })
+    },
+    resumeExperience: {
+        fields: [["timecode", "Timecode"], ["date", "Date range"], ["title", "Job title"], ["company", "Company"], ["category", "Category", "category"], ["paragraphs", "Paragraphs (one per line)", "lines"]],
+        summary: e => [e.title, [e.company, e.date].filter(Boolean).join(" · ")],
+        blank: () => ({ timecode: "NEW", date: String(new Date().getFullYear()), title: "New Role", company: "Company", category: "saas", paragraphs: ["Description paragraph 1"] })
+    }
+};
+const CATEGORIES = [["saas", "Enterprise SaaS"], ["games", "Games & Interactive"], ["studio", "Studio & Animation"]];
+const openEntries = new WeakSet();
+const summaryHTML = (x, e) => { const [a, b] = x.summary(e); return `<span>${esc(a || "Untitled")}</span><span>${esc(b)}</span>`; };
+
+function renderExperience(key) {
+    const x = EXPERIENCE[key], list = cfg[key], box = $("#exp-" + key);
+    box.innerHTML = list.length ? "" : '<p class="empty">Nothing added yet.</p>';
+    list.forEach((e, i) => {
+        const open = openEntries.has(e);
+        const el = document.createElement("div");
+        el.className = "exp";
+        el.dataset.idx = i;
+        el.innerHTML = `
+            <div class="exp-head">
+                <span class="handle" draggable="true" title="Drag to reorder">⠿</span>
+                <button class="exp-title" aria-expanded="${open}">${summaryHTML(x, e)}</button>
+                <button class="btn sm" data-x="up" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+                <button class="btn sm" data-x="down" aria-label="Move down" ${i === list.length - 1 ? "disabled" : ""}>↓</button>
+                <button class="btn sm danger" data-x="remove" aria-label="Remove">✕</button>
+            </div>
+            <div class="exp-body fields" ${open ? "" : "hidden"}>${x.fields.map(([f, label, type]) => {
+                if (type === "textarea") return `<label class="f wide">${label}<textarea data-f="${f}" rows="3">${esc(e[f])}</textarea></label>`;
+                if (type === "lines") return `<label class="f wide">${label}<textarea data-f="${f}" rows="6">${esc((e[f] || []).join("\n"))}</textarea></label>`;
+                if (type === "category") {
+                    const options = CATEGORIES.some(o => o[0] === e[f]) ? CATEGORIES : [...CATEGORIES, [e[f], e[f] || "None"]];
+                    return `<label class="f">${label}<select data-f="${f}">${options.map(([v, t]) => `<option value="${esc(v)}" ${v === e[f] ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+                }
+                return `<label class="f">${label}<input type="text" data-f="${f}" value="${esc(e[f])}"></label>`;
+            }).join("")}</div>`;
+        const redraw = () => { changed(); renderExperience(key); renderTabs(); };
+        $(".exp-title", el).onclick = () => {
+            openEntries.has(e) ? openEntries.delete(e) : openEntries.add(e);
+            const now = openEntries.has(e);
+            $(".exp-body", el).hidden = !now;
+            $(".exp-title", el).setAttribute("aria-expanded", now);
+        };
+        $$("[data-x]", el).forEach(b => b.onclick = () => {
+            if (b.dataset.x === "remove") removeItems(key, [e], redraw);
+            else if (move(list, list.indexOf(e), b.dataset.x === "up" ? -1 : 1)) redraw();
+        });
+        $$("[data-f]", el).forEach(input => input.oninput = () => {
+            const f = input.dataset.f;
+            e[f] = f === "paragraphs" ? input.value.split("\n").map(s => s.trim()).filter(Boolean) : input.value;
+            $(".exp-title", el).innerHTML = summaryHTML(x, e);
+            changed();
+        });
+        box.appendChild(el);
+    });
+}
+
+/* ============================ Drag to reorder ============================ */
+// A green bar shows where the item will land; the page scrolls by itself near the top/bottom edge.
+function enableDragSort(box, itemSel, axis, getList, afterMove, getGroup = item => [item]) {
+    let from = null, target = null, group = [];
+    const clearMarks = () => $$(".drop-before, .drop-after, .dragging", box).forEach(el => el.classList.remove("drop-before", "drop-after", "dragging"));
+    const reset = () => { clearMarks(); from = null; target = null; };
+
+    box.addEventListener("dragstart", e => {
+        const item = e.target.closest?.(itemSel);
+        if (!item || !e.target.matches('[draggable="true"]')) return;
+        from = +item.dataset.idx;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(from));
+        group = getGroup(getList()[from]);
+        let ghost = item;
+        if (group.length > 1) {
+            ghost = Object.assign(document.createElement("div"), { className: "ghost", textContent: `Moving ${group.length} items` });
+            document.body.appendChild(ghost);
+            setTimeout(() => ghost.remove(), 0);
+        }
+        try { e.dataTransfer.setDragImage(ghost, 24, 24); } catch {}
+        setTimeout(() => $$(itemSel, box).filter(el => group.includes(getList()[+el.dataset.idx])).forEach(el => el.classList.add("dragging")), 0);
+    });
+    box.addEventListener("dragover", e => {
+        if (from === null) return;
+        e.preventDefault();
+        const item = e.target.closest?.(itemSel);
+        if (item) {
+            const r = item.getBoundingClientRect();
+            const after = axis === "x" ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
+            $$(".drop-before, .drop-after", box).forEach(el => el.classList.remove("drop-before", "drop-after"));
+            item.classList.add(after ? "drop-after" : "drop-before");
+            target = { idx: +item.dataset.idx, after };
+        }
+        if (e.clientY < 110) window.scrollBy(0, -18);
+        else if (window.innerHeight - e.clientY < 90) window.scrollBy(0, 18);
+    });
+    box.addEventListener("drop", e => {
+        if (from === null) return;
+        e.preventDefault();
+        if (target) {
+            const list = getList();
+            const pos = target.idx + (target.after ? 1 : 0);
+            const stays = x => !group.includes(x);
+            const next = [...list.slice(0, pos).filter(stays), ...list.filter(x => group.includes(x)), ...list.slice(pos).filter(stays)];
+            if (next.some((x, n) => x !== list[n])) {
+                list.splice(0, list.length, ...next);
+                reset(); afterMove(); return;
+            }
+        }
+        reset();
+    });
+    box.addEventListener("dragend", reset);
+}
+
+/* ============================ Hero banner video ============================ */
+function renderHeroVideo() {
+    const hv = cfg.heroVideo;
+    $("#hero-video-current").textContent = hv.id
+        ? `Current video: ${hv.platform === "youtube" ? "YouTube" : "Vimeo"} · ${hv.id}`
+        : "No video set. The banner will be blank until you add one.";
+    setThumb($("#hero-vthumb"), hv);
+}
+function setHeroVideoFromInput() {
+    const input = $("#hero-video-url");
+    const parsed = parseVideoUrl(input.value);
+    if (!parsed) { toast("That doesn't look like a YouTube or Vimeo link.", "warn"); return; }
+    cfg.heroVideo = parsed;
+    input.value = "";
+    changed(); renderHeroVideo();
+    toast("Hero video updated. Press Save to write it to config.js.");
+}
+
+/* ============================ Load / save ============================ */
+// Files added without a connected folder that are still in a list
+function waitingFiles() {
+    return Object.values(COLLECTIONS).flatMap(c => [...c.pending].filter(([name]) => cfg[c.key].some(e => e.file === name)).map(([name, file]) => ({ c, name, file })));
+}
+function updateStatus() {
+    $("#dot").classList.toggle("on", !!dirHandle);
+    $("#btn-connect").classList.toggle("connected", !!dirHandle);
+    $("#btn-connect").textContent = dirHandle ? `Connected: ${dirHandle.name}`
+        : savedHandle ? `Reconnect: ${savedHandle.name}` : "Connect site folder";
+    $("#status-text").textContent = dirHandle ? `Connected to “${dirHandle.name}”` : "Not connected. Save downloads config.js.";
+    const n = waitingFiles().length;
+    $("#btn-pending").hidden = n === 0;
+    $("#btn-pending").textContent = `Download ${n} new file${n === 1 ? "" : "s"}`;
+}
+
+function renderAll() {
+    refreshForms();
+    for (const c of Object.values(COLLECTIONS)) { if (!cfg[c.key].includes(c.active)) c.active = null; renderGrid(c); renderEditor(c); }
+    Object.keys(EXPERIENCE).forEach(renderExperience);
+    renderHeroVideo();
+    renderTabs();
+    updateStatus();
+    changed();
+}
+
+function loadConfig(obj) {
+    cfg = normalize(obj);
+    savedText = serialize();
+    $$(".toast.undoable").forEach(t => t.remove());   // old Undo buttons belong to the previous config
+    Object.values(COLLECTIONS).forEach(c => { c.picked.clear(); c.active = null; });
+    clearUrls();
+    renderAll();
+}
+const okToDiscard = what => !isDirty() || confirm(`You have unsaved changes. Replace them with ${what}?\n\nCancel keeps your changes.`);
+
+async function loadFromFolder() {
+    const waiting = waitingFiles();
+    let found = null;
+    try {
+        const fh = await dirHandle.getFileHandle("config.js");
+        found = parseConfigText(await (await fh.getFile()).text());
+    } catch (e) {
+        if (e.name === "NotFoundError") toast("No config.js in that folder yet. One will be created on save.", "warn");
+        else toast("Couldn't read config.js: " + e.message, "error");
+    }
+    let replaced = false;
+    if (found && okToDiscard("the config.js in that folder")) { loadConfig(found); replaced = true; toast("Loaded config.js from the folder."); }
+
+    // Move files added before connecting into the folder, keeping them in the list
+    for (const { c, name, file } of [...waiting].reverse()) {
+        try {
+            let entry = replaced ? null : cfg[c.key].find(e => e.file === name);
+            c.pending.delete(name);
+            let target = name;
+            if (await existsInFolder(cfg[c.pathKey], target)) {
+                const dot = name.lastIndexOf(".");
+                for (let n = 1; await existsInFolder(cfg[c.pathKey], target); n++) target = `${name.slice(0, dot)}-${n}${name.slice(dot)}`;
+            }
+            await writeFileTo(cfg[c.pathKey], target, file);
+            if (entry) entry.file = target; else cfg[c.key].unshift(newEntry(c, target));
+        } catch (e) { c.pending.set(name, file); toast(`Couldn't save ${name}: ${e.message}`, "error"); }
+    }
+    clearUrls();
+    renderAll();
+}
+
+async function connect() {
+    let handle;
+    try { handle = await window.showDirectoryPicker({ id: "site-folder", mode: "readwrite",
+        ...((dirHandle || savedHandle) && { startIn: dirHandle || savedHandle }) }); }
+    catch (e) { if (e.name !== "AbortError") toast(e.message, "error"); return; }
+    dirHandle = handle;
+    try { await kv.set("dir", dirHandle); } catch {}
+    await loadFromFolder();
+}
+async function reconnect() {
+    try {
+        if ((await savedHandle.requestPermission({ mode: "readwrite" })) !== "granted") { savedHandle = null; updateStatus(); toast("Permission was not granted.", "warn"); return; }
+        dirHandle = savedHandle;
+        await loadFromFolder();
+    } catch (e) { if (!dirHandle) { savedHandle = null; updateStatus(); } toast(e.message, "error"); }
+}
+
+// Copies the current config.js into backups/ before it is overwritten.
+async function backupConfig(newText) {
+    let old;
+    try { old = await (await (await dirHandle.getFileHandle("config.js")).getFile()).text(); }
+    catch (e) { if (e.name === "NotFoundError") return; throw e; }
+    if (old === newText) return;
+    const now = new Date();
+    const stamp = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 23).replace(/[:.]/g, "-");
+    const dir = await dirHandle.getDirectoryHandle("backups", { create: true });
+    const w = await (await dir.getFileHandle(`config-${stamp}.js`, { create: true })).createWritable();
+    await w.write(old);
+    await w.close();
+}
+
+async function save() {
+    const bad = cfg.showcaseVideos.find(v => !String(v.id ?? "").trim());
+    if (bad) {
+        const c = COLLECTIONS.showcaseVideos;
+        c.showTech = true; showTab("showcase"); reveal(c, bad);
+        toast("This video has no ID. Fix or remove it first.", "error");
+        return;
+    }
+    if (!String(cfg.heroVideo.id ?? "").trim()) toast("No hero video set, so the home page banner will be blank.", "warn");
+    const pending = cfg.showcaseVideos.filter(v => pendingPreviewKeys.has(videoKey(v)) && !v.preview);
+    if (pending.length) await generatePreviewsFor(pending, { quiet: false });
+    const text = serialize();
+    if (dirHandle) {
+        try {
+            await backupConfig(text);
+            const fh = await dirHandle.getFileHandle("config.js", { create: true });
+            const w = await fh.createWritable();
+            await w.write(text);
+            await w.close();
+            savedText = text; changed();
+            toast("Saved config.js");
+        } catch (e) { toast("Couldn't save: " + e.message, "error"); }
+    } else {
+        download("config.js", text);
+        savedText = text; changed();
+        toast("Downloaded config.js. Replace the one in your project.", "warn");
+    }
+}
+
+/* ============================ Events ============================ */
+document.addEventListener("input", e => {
+    const el = e.target;
+    if (!el.dataset.path) return;
+    const path = el.dataset.path, prev = getPath(cfg, path);
+    setPath(cfg, path, el.value);
+    // Keep the dialable number in step with the displayed one
+    if (path === "phone" && (!cfg.phoneRaw || cfg.phoneRaw === dial(prev))) cfg.phoneRaw = dial(el.value);
+    changed();
+    updateFieldPreview(path);
+});
+document.addEventListener("change", e => {
+    if (/^home(Columns|Rows)$/.test(e.target.dataset?.numberPath || "")) Object.values(COLLECTIONS).forEach(renderGrid);
+    const el = e.target;
+    if (el.dataset.boolPath) { setPath(cfg, el.dataset.boolPath, el.checked); changed(); }
+    if (el.dataset.numberPath) {
+        const n = Number.parseInt(el.value, 10);
+        if (Number.isFinite(n) && n >= 1) setPath(cfg, el.dataset.numberPath, Math.min(8, n));
+        el.value = String(getPath(cfg, el.dataset.numberPath) || DEFAULTS[el.dataset.numberPath] || 3);
+        changed();
+    }
+});
+
+$("#tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); };
+$("#btn-connect").onclick = () => (!dirHandle && savedHandle ? reconnect() : connect());
+$("#btn-preview").onclick = () => window.open("index.html", "_blank", "noopener");
+$("#btn-save").onclick = save;
+$("#btn-open").onclick = () => $("#file-config").click();
+$("#file-config").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try {
+        const obj = parseConfigText(await f.text());
+        if (okToDiscard(f.name)) { loadConfig(obj); toast(`Loaded ${f.name}`); }
+    } catch (err) { toast("Couldn't read that file: " + err.message, "error"); }
+};
+$("#btn-pending").onclick = async () => {
+    for (const { name, file } of waitingFiles()) { download(name, file, file.type); await new Promise(r => setTimeout(r, 350)); }
+    toast(`Put images and videos in ${cfg.workbookPath} and animations in ${cfg.lottiePath}`, "warn");
+};
+$("#btn-set-hero-video").onclick = setHeroVideoFromInput;
+$("#hero-video-url").onkeydown = e => { if (e.key === "Enter") setHeroVideoFromInput(); };
+$("#btn-generate-previews").onclick = () => generateMissingPreviews(false);
+$("#btn-redo-previews").onclick = () => { if (confirm("Recreate every YouTube preview? This can take a long time.")) generateMissingPreviews(true); };
+checkHelper();
+setInterval(checkHelper, 5000);
+$("#btn-renumber").onclick = () => {
+    renumberTags(); changed();
+    renderGrid(COLLECTIONS.showcaseVideos); renderEditor(COLLECTIONS.showcaseVideos);
+    toast("Tags renumbered.");
+};
+$$("[data-exp-add]").forEach(b => b.onclick = () => {
+    const key = b.dataset.expAdd, entry = EXPERIENCE[key].blank();
+    cfg[key].unshift(entry);
+    openEntries.add(entry);
+    changed(); renderExperience(key); renderTabs();
+});
+window.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
+    if (e.key === "Escape") {
+        const c = COLLECTIONS[TABS.find(t => t[0] === currentTab)?.[2]];
+        if (c?.active) collectionAction(c, "close");
+    }
+});
+// Stop a file dropped beside a drop zone from navigating away
+["dragover", "drop"].forEach(ev => window.addEventListener(ev, e => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); }));
+
+/* ============================ Init ============================ */
+(async function init() {
+    buildForms();
+    Object.values(COLLECTIONS).forEach(buildCollection);
+    Object.keys(EXPERIENCE).forEach(key => enableDragSort($("#exp-" + key), ".exp", "y", () => cfg[key], () => { changed(); renderExperience(key); }));
+    renderAll();
+    showTab(location.hash.slice(1) || "profile");
+
+    if (!window.showDirectoryPicker) {
+        $("#unsupported").hidden = false;
+        $("#btn-connect").hidden = true;
+        return;
+    }
+    try {
+        const h = await kv.get("dir");
+        if (!h) return;
+        savedHandle = h;
+        if ((await h.queryPermission({ mode: "readwrite" })) === "granted") {
+            dirHandle = h;
+            await loadFromFolder();
+        } else {
+            updateStatus();
+        }
+    } catch {}
+})();
+})();
+</script>
+</body>
+</html>
