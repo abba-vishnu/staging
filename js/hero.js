@@ -85,8 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (mode) document.body.classList.remove(mode);
-        const heroNav = heroBar.querySelector(".hero-nav");
-        if (heroNav) heroNav.classList.remove("mobile-active");   // close an open dropdown when the layout changes
+        GlassMenu.close();   // close an open menu when the layout changes
         mode = next;
 
         if (mode) {

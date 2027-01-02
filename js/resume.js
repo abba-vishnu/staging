@@ -58,42 +58,35 @@ document.addEventListener("DOMContentLoaded", () => {
     const trackContainer = document.getElementById("resume-journey-list");
     const progressLine = document.getElementById("timeline-progress");
 
+    // The line and the diamonds share one measurement: a diamond lights when the line's tip reaches it
+    const LINE_TOP = 10;        // matches the line's "top" in resume.css
+    const LINE_BOTTOM = 20;     // matches the grey track's "bottom"
+    const DIAMOND_CENTRE = 15;  // diamond "top" + half its height
+
     function updateLineProgress() {
         if (!trackContainer || !progressLine) return;
 
         const rect = trackContainer.getBoundingClientRect();
-        const containerHeight = rect.height;
         const windowHeight = window.innerHeight;
 
         const maxScroll = document.documentElement.scrollHeight - windowHeight;
         const frac = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 1;
         const readingLine = windowHeight * (0.5 + 0.5 * frac);
 
-        const scrolled = readingLine - rect.top;
-        const progressPct = Math.min(100, Math.max(0, (scrolled / containerHeight) * 100));
+        const maxLength = Math.max(0, rect.height - LINE_TOP - LINE_BOTTOM);
+        const length = Math.min(maxLength, Math.max(0, readingLine - rect.top - LINE_TOP));
+        progressLine.style.height = `${length}px`;
 
-        progressLine.style.height = `${progressPct}%`;
-
-        const visible = [...document.querySelectorAll("#resume-journey-list .journey-item:not(.hidden)")];
-        visible.forEach((it, i) => it.classList.toggle("at-end", progressPct >= 100 && i === visible.length - 1));
+        const tip = rect.top + LINE_TOP + length;
+        trackContainer.querySelectorAll(".journey-item:not(.hidden)").forEach(item => {
+            item.classList.toggle("in-view", tip >= item.getBoundingClientRect().top + DIAMOND_CENTRE);
+        });
     }
 
     window.addEventListener("scroll", updateLineProgress, { passive: true });
     window.addEventListener("resize", updateLineProgress);
     window.addEventListener("load", updateLineProgress);
     updateLineProgress();
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("in-view");
-            } else {
-                entry.target.classList.remove("in-view");
-            }
-        });
-    }, { rootMargin: "-15% 0px -50% 0px" });
-
-    items.forEach(item => observer.observe(item));
 
     // 3. Audio Waveform Canvas Animation (pauses when scrolled off-screen)
     const canvas = document.getElementById("audio-waveform");

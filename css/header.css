@@ -132,29 +132,7 @@ header.header-visible {
 
 /* Mobile & Tablet Screens */
 @media (max-width: 899px) {
-    .hero-nav {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        width: 100%;
-        z-index: var(--z-dropdown);
-        margin-left: 0;
-        background-color: rgba(17, 19, 19, 0.98);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        flex-direction: column;
-        align-items: center;
-        padding: 28px 0;
-        gap: 20px;
-        border-bottom: 1px solid var(--border-color);
-        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
-        box-sizing: border-box;
-    }
-
-    .hero-nav.mobile-active {
-        display: flex;
-    }
+    .hero-nav { display: none; }
 
     .mobile-menu-toggle {
         display: flex;
@@ -162,47 +140,7 @@ header.header-visible {
         justify-content: center;
     }
 
-    .nav-links {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        width: 100%;
-        background-color: rgba(17, 19, 19, 0.98);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        flex-direction: column;
-        align-items: center;
-        padding: 28px 0;
-        gap: 20px;
-        border-bottom: 1px solid var(--border-color);
-        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
-        box-sizing: border-box;
-        z-index: var(--z-dropdown);
-    }
-
-    .nav-links.mobile-active {
-        display: flex;
-    }
-}
-
-/* "Work" dropdown */
-.work-menu { position: relative; }
-
-.work-toggle { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
-
-.work-list { display: none; position: absolute; top: calc(100% + 12px); left: 0; min-width: 170px; flex-direction: column; gap: 4px; padding: 10px 16px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-sm); z-index: 1000; text-align: left; white-space: nowrap; }
-
-.work-menu.open .work-list { display: flex; }
-
-.work-list a { padding: 6px 0; }
-
-.work-list .work-game { border-top: 1px solid var(--border-color); margin-top: 4px; padding-top: 10px; }
-
-@media (max-width: 899px) {
-    .work-toggle { pointer-events: none; }
-
-    .work-list, .work-menu.open .work-list { display: flex; position: static; background: none; border: 0; padding: 4px 0 0 16px; }
+    .nav-links { display: none; }
 }
 
 /* Breathing room and a divider between the hero tagline and the menu (wide screens) */
@@ -216,14 +154,38 @@ header.header-visible {
         border-left: 1px solid var(--border-color);
     }
 }
+/* Compact bar: the menu divider shrinks together with the one beside the name */
+body.header-morph .hero-top-bar .hero-nav { min-height: calc(55px - 35px * var(--p)); }
 
-@media (max-width: 899px) {
-    /* Menu: centred, and scrollable when the screen is short */
-    .hero-nav, .nav-links { overflow-y: auto; overscroll-behavior: contain; }
+/* ---------- "Work" button ---------- */
+.work-toggle { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
+.work-toggle:hover { color: var(--accent); }
 
-    .hero-nav > *, .nav-links > * { flex-shrink: 0; }
-
-    .work-menu { display: flex; flex-direction: column; align-items: center; }
-
-    .work-list, .work-menu.open .work-list { align-items: center; text-align: center; min-width: 0; padding: 4px 0 0; }
-}
+/* ---------- Glass menu (button + panel drawn as one shape by menu.js) ---------- */
+#glass-menu { position: fixed; inset: 0; z-index: var(--z-dropdown); pointer-events: none; font-size: 13px; letter-spacing: 0.03em; color: var(--text-primary); opacity: 0; transition: opacity 0.16s ease; }
+#glass-menu.gm-open { opacity: 1; }
+#glass-menu[hidden] { display: none; }
+.gm-fill, .gm-outline { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gm-fill { background: var(--card-bg, #1b1e1e); pointer-events: auto; }
+.gm-outline { overflow: visible; }
+.gm-outline path { fill: none; stroke: rgba(242, 243, 239, 0.16); stroke-width: 1; }
+.gm-tab { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; background: none; border: 0; font: inherit; letter-spacing: inherit; color: var(--accent); cursor: pointer; white-space: nowrap; pointer-events: auto; }
+.gm-tab svg { width: 24px; height: 24px; }
+.gm-body { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 8px; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; transform: translateY(-6px); transition: transform 0.16s ease; }
+.gm-open .gm-body { transform: none; }
+.gm-row { display: flex; flex-shrink: 0; align-items: center; gap: 12px; min-height: 44px; padding: 5px 8px; border-radius: var(--radius-md); white-space: nowrap; }
+.gm-row:hover, .gm-row:focus-visible { background: rgba(242, 243, 239, 0.08); color: var(--text-primary); }
+.gm-row:focus-visible, .gm-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.gm-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--radius-md); border: 1px solid var(--border-color); flex-shrink: 0; transition: background-color var(--transition-fast), color var(--transition-fast); }
+.gm-icon svg { width: 16px; height: 16px; }
+/* Lime fill only while pointing at a row; the page you are on gets a small dot */
+@media (hover: hover) { .gm-row:not(.gm-game):hover .gm-icon { background: var(--accent); border-color: var(--accent); color: var(--bg-color); } }
+.gm-row[aria-current="page"]::after { content: ""; width: 6px; height: 6px; margin: 0 4px 0 auto; border-radius: 50%; background: var(--accent); }
+.gm-line { flex-shrink: 0; height: 1px; margin: 4px 8px; background: var(--border-color); }
+/* Chrono-Thread: its own tinted block at the bottom */
+.gm-game { margin-top: 6px; min-height: 48px; gap: 10px; background: rgba(214, 250, 116, 0.08); border: 1px solid rgba(214, 250, 116, 0.24); }
+.gm-game:hover, .gm-game:focus-visible { background: rgba(214, 250, 116, 0.16); }
+.gm-game .gm-icon { border-color: transparent; color: var(--accent); }
+.gm-external { display: flex; margin-left: -2px; color: var(--accent); }
+.gm-external svg { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: reduce) { #glass-menu, .gm-body { transition: none; } }

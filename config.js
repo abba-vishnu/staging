@@ -10,6 +10,11 @@ const SITE_CONFIG = {
     // Footer tagline (shown after "© year Name •" on every page; edit from admin.html)
     footerText: "Visual design, in motion.",
 
+    // Home page status box (edit from admin.html > Profile)
+    statusLine: "Ex-Lead Visual Designer at WaveMaker • Open to Roles & Freelance",
+    statusDetails: "100+ videos delivered  ·  10+ product lines  ·  Unified visual system",
+    openToWork: true,
+
     // Target resume file name
     resumeFile: "assets/Resume.docx",
 

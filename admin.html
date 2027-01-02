@@ -201,6 +201,12 @@ details > .fields, details > div { margin-top: 14px; }
             <div class="fields" id="form-profile"></div>
         </section>
         <section class="panel">
+            <h2>Home page status</h2>
+            <p class="hint">The highlighted box under the Showcase heading on the home page.</p>
+            <div class="fields" id="form-status"></div>
+            <div class="fields" style="margin-top: 14px;"><label class="check"><input type="checkbox" data-bool-path="openToWork"> Show the pulsing "available" dot</label></div>
+        </section>
+        <section class="panel">
             <h2>Links</h2>
             <p class="hint">Social profiles and the resume files the buttons point to.</p>
             <div class="fields" id="form-links"></div>
@@ -319,6 +325,9 @@ const DEFAULTS = {
     name: "", title: "", location: "", email: "", phone: "", phoneRaw: "",
     heroTagline: "",
     footerText: "Visual design, in motion.",
+    statusLine: "",
+    statusDetails: "",
+    openToWork: false,
     resumeFile: "assets/Resume.docx",
     socials: { linkedin: "", vimeo: "" },
     heroVideo: { platform: "vimeo", id: "" },
@@ -404,6 +413,7 @@ function serialize() {
     let s = JSON.stringify(cfg, null, 4).replace(/^(\s*)"([A-Za-z_$][\w$]*)":/gm, "$1$2:");
     const notes = {
         footerText: "// Footer tagline (shown after \"\u00a9 year Name \u2022\" on every page; edit from admin.html)",
+        statusLine: "// Home page status box (edit from admin.html > Profile)",
         resumeFile: "// Target resume file name",
         socials: "// Social links",
         heroVideo: "// Hero banner video (plays full-width at the top of the home page)",
@@ -482,6 +492,10 @@ const FORMS = {
     "#form-profile": [
         ["name", "Name"], ["title", "Title"], ["location", "Location"], ["email", "Email", "email"],
         ["phone", "Phone"], ["footerText", "Footer text"], ["heroTagline", "Hero tagline", "textarea"]
+    ],
+    "#form-status": [
+        ["statusLine", "Status line", "text", "Leave empty to hide it."],
+        ["statusDetails", "Highlights", "text", "Shown beside the status. Leave empty to hide it."]
     ],
     "#form-links": [
         ["socials.linkedin", "LinkedIn URL"], ["socials.vimeo", "Vimeo showcase URL"],
